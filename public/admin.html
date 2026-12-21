@@ -54,9 +54,9 @@ input[type=search],input[type=text],input[type=password]{width:100%;padding:10px
 .m small{display:block;opacity:.7;font-size:11px}.m img{max-width:200px;border-radius:10px;filter:blur(14px);cursor:pointer}.m img.u{filter:none}.m audio{max-width:220px}
 .tr{max-height:420px}.sub{margin:14px 0 6px}hr{border:none;border-top:2px dashed var(--bd);margin:16px 0}.row .btn{margin:0}
 </style></head><body>
-<div id="lg" class="login"><div class="card"><h2>Admin sign in</h2><input type="password" id="pw" placeholder="Password" autocomplete="current-password"><button class="btn p" id="go">Sign in</button> <button class="btn" id="demo">Try demo data</button><p class="mute" id="le"></p></div></div>
+<div id="lg" class="login"><div class="card"><h2>Admin sign in</h2><input type="password" id="pw" placeholder="Password" autocomplete="current-password"><button class="btn p" id="go">Sign in</button><p class="mute" id="le"></p></div></div>
 <div id="app" style="display:none">
-<header><span class="brand">HBUC Chat · Admin</span><span class="pill demo" id="dm" style="display:none">Demo data</span><button class="btn" id="th">Theme</button><button class="btn" id="out">Sign out</button></header>
+<header><span class="brand">HBUC Chat · Admin</span><button class="btn" id="th">Theme</button><button class="btn" id="out">Sign out</button></header>
 <div class="layout"><nav id="nav"><button data-s="ov" aria-current="true">Overview</button><button data-s="ch">All chats</button><button data-s="us">Device history</button><button data-s="ar">Search</button><button data-s="an">Analytics</button><button data-s="cs">Cases</button><button data-s="au">Audit log</button></nav><main>
 <section class="sec on" id="ov"><h2>Live overview</h2><div class="stats" id="ovs"></div></section>
 <section class="sec" id="ch"><h2>All chats</h2>
@@ -80,13 +80,13 @@ input[type=search],input[type=text],input[type=password]{width:100%;padding:10px
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],root=document.documentElement;
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=t=>t?new Date(t).toLocaleString([],{dateStyle:"medium",timeStyle:"short"}):"";
-let tok=null,DEMO=false;try{tok=sessionStorage.getItem("tk")}catch(e){}
-async function api(p,o={}){if(DEMO)return mock(p,o);const r=await fetch("/api/admin/"+p,{method:o.body?"POST":"GET",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:o.body?JSON.stringify(o.body):undefined});if(r.status===401){out();throw 0}const j=await r.json();if(!r.ok)throw new Error(j.error||"Error");return j}
-async function dl(qs,name){if(DEMO){alert("Export works on the live site.");return}const r=await fetch("/api/admin/export?"+qs,{headers:{Authorization:"Bearer "+tok}});if(!r.ok){alert("Export failed");return}const u=URL.createObjectURL(await r.blob()),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),2e3)}
-function out(){tok=null;DEMO=false;try{sessionStorage.removeItem("tk")}catch(e){}$("#app").style.display="none";$("#lg").style.display="block"}
-function inn(){$("#lg").style.display="none";$("#app").style.display="block";$("#dm").style.display=DEMO?"":"none";ov()}
-$("#go").onclick=async()=>{try{const r=await fetch("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:$("#pw").value})}),d=await r.json();if(!d.token){$("#le").textContent=d.error||"Failed";return}tok=d.token;try{sessionStorage.setItem("tk",tok)}catch(e){}$("#pw").value="";inn()}catch(e){$("#le").textContent="Cannot reach the server."}};
-$("#pw").onkeydown=e=>{if(e.key=="Enter")$("#go").click()};$("#demo").onclick=()=>{DEMO=true;inn()};$("#out").onclick=out;
+let tok=null;try{tok=sessionStorage.getItem("tk")}catch(e){}
+async function api(p,o={}){const r=await fetch("/api/admin/"+p,{method:o.body?"POST":"GET",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:o.body?JSON.stringify(o.body):undefined});if(r.status===401){out();throw 0}const j=await r.json();if(!r.ok)throw new Error(j.error||"Error");return j}
+async function dl(qs,name){const r=await fetch("/api/admin/export?"+qs,{headers:{Authorization:"Bearer "+tok}});if(!r.ok){alert("Export failed");return}const u=URL.createObjectURL(await r.blob()),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),2e3)}
+function out(){tok=null;try{sessionStorage.removeItem("tk")}catch(e){}$("#app").style.display="none";$("#lg").style.display="block"}
+function inn(){$("#lg").style.display="none";$("#app").style.display="block";ov()}
+$("#go").onclick=async()=>{try{const r=await fetch("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:$("#pw").value})}),d=await r.json();if(!d.token){$("#le").textContent=d.error||"Login failed";$("#le").style.color="#D6336C";return}tok=d.token;try{sessionStorage.setItem("tk",tok)}catch(e){}$("#pw").value="";inn()}catch(e){$("#le").textContent="Cannot reach the server. Wait 30 seconds and try again.";$("#le").style.color="#D6336C"}};
+$("#pw").onkeydown=e=>{if(e.key=="Enter")$("#go").click()};$("#out").onclick=out;
 $("#th").onclick=()=>{const d=root.dataset.theme=="dark"||(!root.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches);root.dataset.theme=d?"light":"dark"};
 const LOAD={ov,ch:chats,an:analytics,cs:cases,au:audit};
 function tab(s){$$("#nav button").forEach(x=>x.dataset.s==s?x.setAttribute("aria-current","true"):x.removeAttribute("aria-current"));$$(".sec").forEach(x=>x.classList.toggle("on",x.id==s));if(LOAD[s])LOAD[s]()}
@@ -144,18 +144,5 @@ function oc(i){const c=CS[i];$("#cdt").innerHTML=`<h3>${c.id} · ${esc(c.reason)
  $$("#cdt [data-a]").forEach(b=>b.onclick=async()=>{await api("case",{body:{id:c.id,action:b.dataset.a,text:$("#rp").value}});await cases();oc(i)});$("#vc").onclick=()=>show(c.cid,"#cdt")}
 $("#cb").onclick=e=>{const r=e.target.closest("tr[data-i]");if(r)oc(+r.dataset.i)};
 async function audit(){const d=await api("audit");$("#al").innerHTML=d.map(e=>`<li>${fmt(e.t)} · <b>${esc(e.a)}</b> · ${esc(e.d||"")}</li>`).join("")}
-/* ----- demo data (only used by “Try demo data”) ----- */
-function mock(p){const now=Date.now(),A="aaaaaaaa1111111111111111",Bd="bbbbbbbb2222222222222222",Cd="cccccccc3333333333333333",m=(u,t,k,x,o)=>({id:"x"+t,u,t:now-t*6e4,k,x,...o});
- const chat=(cid,a,b,mins,ms)=>({cid,meta:{a,b,t:now-mins*6e4,n:ms.length},status:"ended",msgs:ms}),
- C1=chat("demo1aaaaaa",A,Bd,50,[m(A,49,"text","hey, which dept?"),m(Bd,48,"text","cse. you?"),m(A,47,"text","bba, exam tomorrow",{}),m(Bd,46,"text","good luck! see you at canteen",{e:1,edits:[{t:1,x:"good luk"}]}),m(A,45,"image",null),m(Bd,44,"text","wrong chat, sorry",{unsent:1})]),
- C2=chat("demo2bbbbbb",A,Cd,300,[m(Cd,299,"text","hello"),m(A,298,"text","hi! exam stress today"),m(Cd,297,"voice",null),m(A,296,"sticker","☕")]);
- const L=[{cid:"demo1aaaaaa",a:A,b:Bd,t:now-50*6e4,n:6,end:now-40*6e4,why:"left"},{cid:"demo2bbbbbb",a:A,b:Cd,t:now-300*6e4,n:4,end:now-290*6e4,why:"report"},{cid:"demo3cccccc",a:Bd,b:Cd,t:now-5*6e4,n:2}];
- if(p.startsWith("overview"))return{online:214,queue:9,active:87,chatsToday:412,msgsToday:9034,open:2};
- if(p.startsWith("chats"))return L;if(p.startsWith("chat?"))return p.includes("demo2")?C2:C1;if(p.startsWith("media"))return{k:"image",d:"data:image/svg+xml;utf8,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='200' height='130'><rect width='200' height='130' fill='%23B8F2D6'/><text x='100' y='70' text-anchor='middle' font-size='20'>demo photo</text></svg>")};
- if(p.startsWith("user"))return{uid:A,chats:L.slice(0,2),full:p.includes("full")?[C1,C2]:undefined};
- if(p.startsWith("search"))return[{cid:"demo1aaaaaa",t:now-50*6e4,hits:1,sample:["bba, exam tomorrow"]},{cid:"demo2bbbbbb",t:now-300*6e4,hits:1,sample:["hi! exam stress today"]}];
- if(p.startsWith("analytics")){const d=[...Array(14)].map((_,i)=>new Date(now-(13-i)*864e5).toISOString().slice(0,10));return{days:d,sessions:d.map((_,i)=>120+i*9%50),messages:d.map((_,i)=>2600+i*130%900),hours:[...Array(24)].map((_,i)=>i>=19||i<2?80+i*3:12+i),totals:{sessions:2840,messages:51200,devices:690,cases:14},avgSec:318,avgMsgs:18.4,shortPct:21,reportPct:.5,returningPct:63,topWords:[["exam",120],["canteen",96],["class",80],["tea",51]],reasons:{abuse:6,spam:5,bot:3},media:{image:410,voice:96}}}
- if(p.startsWith("cases"))return[{id:"C-1002",code:"HB-7K2Q",reason:"abuse",cid:"demo2bbbbbb",priority:"High",status:"Open",t:now-290*6e4,subject:Cd,thread:[{from:"user",text:"he kept insulting me"}]},{id:"C-1001",code:"HB-91AC",reason:"spam",cid:"demo1aaaaaa",priority:"Medium",status:"In review",t:now-3e6,subject:Bd,thread:[]}];
- if(p.startsWith("audit"))return[{t:now-1e5,a:"Login",d:"demo"},{t:now-2e5,a:"Archive search",d:"exam"}];return{ok:1}}
 if(tok)inn();
 </script></body></html>

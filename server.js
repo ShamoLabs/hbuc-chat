@@ -133,7 +133,12 @@ function build(sb, env) {
   });
   const body = req => (req.body && typeof req.body === "object" ? req.body : {});
 
-  R.get("health", () => ({ ok: 1 }));
+  const TABLES = ["sessions", "messages", "media", "bans", "cases", "audit"];
+  async function dbCheck() { for (const t of TABLES) await ok(sb.from(t).select("*").limit(1)); }
+  R.get("health", async req => {
+    if (!req.query.db) return { ok: 1 };
+    try { await dbCheck(); return { ok: 1, db: "ok" }; } catch (e) { return { ok: 1, db: "ERROR", message: String(e.message || e).slice(0, 200) }; }
+  });
   R.post("session", req => {
     const o = verify(body(req).token); const uid = o && o.k === "u" && ID.test(o.uid) ? o.uid : rid(12);
     return { uid, token: sign({ k: "u", uid }) };
@@ -281,9 +286,9 @@ function build(sb, env) {
   const range = q => [+q.from || 0, +q.to || NOW() + 864e5];
 
   R.post("admin/login", async (req) => {
-    const pw = env.ADMIN_PASSWORD || ""; if (pw.length < 10) throw E(500, "ADMIN_PASSWORD must be 10+ characters"); const ip = ipOf(req);
+    const pw = String(env.ADMIN_PASSWORD || "").trim(); if (pw.length < 10) throw E(500, "ADMIN_PASSWORD must be 10+ characters"); const ip = ipOf(req);
     if (!limit("al" + ip, 8, 9e5)) throw E(429, "Too many attempts");
-    const a = Buffer.from(String(body(req).password || "")), p = Buffer.from(pw);
+    const a = Buffer.from(String(body(req).password || "").trim()), p = Buffer.from(pw);
     if (a.length !== p.length || !crypto.timingSafeEqual(a, p)) { await audit("Login failed", ip); throw E(401, "Wrong password"); }
     await audit("Login", ip); return { token: sign({ k: "a", exp: NOW() + 432e5 }) };
   });
@@ -370,7 +375,7 @@ function build(sb, env) {
     caseSeq = 1000 + await cnt("cases");
   }
   const timers = [];
-  function start() { timers.push(setInterval(() => sweep().catch(e => console.error("sweep", e.message)), 6e5)); timers.forEach(t => t.unref && t.unref()); return restore().then(() => sweep()).catch(e => console.error("startup", e.message)); }
+  function start() { timers.push(setInterval(() => sweep().catch(e => console.error("sweep", e.message)), 6e5)); timers.forEach(t => t.unref && t.unref()); return dbCheck().then(() => console.log("Database OK: all 6 tables found")).catch(e => console.error("DATABASE PROBLEM: " + e.message + "  -> check SUPABASE_URL, SUPABASE_SERVICE_KEY and that schema.sql was run")).then(() => restore()).then(() => sweep()).catch(e => console.error("startup", e.message)); }
   function stop() { timers.forEach(clearInterval); io.close(); server.close(); }
   return { app, server, io, start, stop, state: { live, queue, socks } };
 }

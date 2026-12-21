@@ -234,7 +234,7 @@ async function makeLive(){
  return{uid,online(cb){const f=async()=>{try{cb((await(await fetch("/api/online")).json()).n)}catch(e){}};f();setInterval(f,1e4)},
   async match(cb,onBan){let done=false,hb;const onM=(d,ack)=>{if(typeof ack==="function")ack();fin(d.cid)},fin=c=>{if(done)return;done=true;clearInterval(hb);sock.off("match",onM);cb(c)};
    sock.on("match",onM);stopM=()=>{done=true;clearInterval(hb);sock.off("match",onM);api("cancel").catch(()=>{})};
-   const call=async()=>{try{const r=await api("match");if(r.cid)fin(r.cid)}catch(e){if(e.data&&e.data.banned&&!done){done=true;clearInterval(hb);sock.off("match",onM);onBan(e.data)}}};await call();hb=setInterval(()=>{if(!done)call()},15000)},
+   let warned=false;const call=async()=>{try{const r=await api("match");if(r.cid)fin(r.cid)}catch(e){if(e.data&&e.data.banned&&!done){done=true;clearInterval(hb);sock.off("match",onM);onBan(e.data)}else if(!done&&!warned){warned=true;toast((e.message||"Server error")+" (matching failed, tell the admin)")}}};await call();hb=setInterval(()=>{if(!done)call()},15000)},
   cancel(){stopM()},
   watch(cid,h){cur=last=cid;W={cid,h};if(sock.connected)sock.emit("watch",{cid});return()=>{if(W&&W.cid===cid){sock.emit("unwatch",{cid});W=null}}},
   send:o=>api("send",{cid:cur,...o}).then(upd),edit:(mid,x)=>api("edit",{cid:cur,mid,x}).then(upd),unsend:mid=>api("unsend",{cid:cur,mid}).then(upd),react:(mid,emoji)=>api("react",{cid:cur,mid,emoji}).then(upd),
@@ -243,7 +243,10 @@ async function makeLive(){
   async media(cid,id){return(await api("media?cid="+encodeURIComponent(cid)+"&id="+encodeURIComponent(id),null,"GET")).d},gif:q=>api("gif?q="+encodeURIComponent(q||""),null,"GET")}}
 /* ---------- chat state ---------- */
 const S={uid:"",live:false,msgs:new Map(),pend:new Map(),mc:new Map(),seenImg:new Set(),pSeen:0,mySeen:0,pTyp:0,pOn:true,reply:null,edit:null,hid:new Set(),stop:null,first:true,disc:null,cid:null};
-let B=null;const ready=(async()=>{try{try{const h=await fetch("/api/health",{cache:"no-store"});LIVE=h.ok&&(await h.json()).ok===1}catch(e){LIVE=false}B=LIVE?await makeLive():demo;S.uid=(await(B.init?B.init():{uid:B.uid})).uid||B.uid;B.online(n=>$$(".onc").forEach(e=>e.textContent=n))}catch(e){console.error(e);toast("Could not connect. Check your internet and reload.")}})();
+let B=null;const ready=(async()=>{try{const demoOnly=location.protocol==="file:"||/[?&]demo\b/.test(location.search);
+   if(!demoOnly){for(let i=0;i<14&&!LIVE;i++){try{const h=await fetch("/api/health",{cache:"no-store"});LIVE=h.ok&&(await h.json()).ok===1}catch(e){LIVE=false}if(!LIVE){if(i===0)toast("Waking up the server… please wait a moment");await new Promise(r=>setTimeout(r,5000))}}
+    if(!LIVE){toast("Could not reach the server. Reload and try again.");return}}
+   B=LIVE?await makeLive():demo;S.uid=(await(B.init?B.init():{uid:B.uid})).uid||B.uid;B.online(n=>$$(".onc").forEach(e=>e.textContent=n))}catch(e){console.error(e);toast("Could not connect. Check your internet and reload.")}})();
 const log=$("#log"),ta=$("#ta");
 const atEnd=(d=120)=>log.scrollHeight-log.scrollTop-log.clientHeight<d,scrollEnd=f=>log.scrollTo({top:log.scrollHeight,behavior:f?"auto":"smooth"});
 log.addEventListener("scroll",()=>{$("#down").style.display=atEnd(200)?"none":"block"});$("#down").onclick=()=>scrollEnd();
