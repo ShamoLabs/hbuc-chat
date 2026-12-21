@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>HBUC Chat Admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow">
+<meta name="claude:search" content="Admin dashboard for a student anonymous chat. All chats list with date filter, open and export transcripts, per-device history of every conversation, archive search by word or sentence, analytics, cases and audit log.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>:root{--bg:#EFE9FF;--sf:#fff;--bd:#2A1F4D;--tx:#2A1F4D;--mu:#6F6394;--ac:#7A4DFF;--lav:#D9CCFF;--mint:#B8F2D6;--pink:#FFB3E1;--sky:#BFE8FF;--peach:#FFD3BF;--red:#D6336C;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#120B24;--sf:#1C1236;--bd:#4B3A85;--tx:#F3EEFF;--mu:#B7A8E6;--ac:#B79CFF}}
+:root[data-theme="dark"]{--bg:#120B24;--sf:#1C1236;--bd:#4B3A85;--tx:#F3EEFF;--mu:#B7A8E6;--ac:#B79CFF}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);font:15px/1.5 Nunito,system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+header{display:flex;align-items:center;gap:12px;padding:12px 20px;background:var(--sf);border-bottom:2px solid var(--bd);flex-wrap:wrap}
+.brand{font-weight:800;font-size:18px;flex:1}
+.pill{border:2px solid var(--bd);border-radius:999px;padding:2px 12px;font-size:13px;font-weight:700}
+.demo{background:var(--peach);color:#2A1F4D}.role{background:var(--mint);color:#2A1F4D}
+.layout{display:flex;min-height:calc(100vh - 62px)}
+nav{width:200px;flex:none;padding:16px 12px;border-right:2px solid var(--bd);background:var(--sf);display:flex;flex-direction:column;gap:6px}
+nav button{text-align:left;background:none;border:2px solid transparent;border-radius:12px;padding:9px 12px;font-weight:700;color:var(--mu)}
+nav button[aria-current=true]{background:var(--lav);border-color:var(--bd);color:#2A1F4D}
+main{flex:1;min-width:0;padding:20px}
+@media (max-width:760px){.layout{flex-direction:column}nav{width:100%;flex-direction:row;overflow-x:auto;border-right:none;border-bottom:2px solid var(--bd)}nav button{white-space:nowrap}}
+h2{margin:0 0 14px;font-size:22px}h3{margin:0 0 10px;font-size:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.st{border:2px solid var(--bd);border-radius:16px;padding:14px;color:#2A1F4D;box-shadow:3px 3px 0 var(--bd)}
+.st b{display:block;font-size:30px;line-height:1.1}.st span{font-size:13px;font-weight:700}
+.card{background:var(--sf);border:2px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:16px}
+.two{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}@media (max-width:900px){.two{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--mu);font-weight:700;padding:6px 8px}
+td{padding:9px 8px;border-top:1px solid var(--bd)}tr.rw{cursor:pointer}tr.rw:hover td,tr.sel td{background:var(--bg)}
+.tbl{overflow-x:auto}
+.b{display:inline-block;border:2px solid var(--bd);border-radius:999px;padding:0 10px;font-size:12px;font-weight:800;color:#2A1F4D}
+.hi{background:var(--pink)}.md{background:var(--peach)}.lo{background:var(--sky)}.ok{background:var(--mint)}
+.bar{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:13px}.bar i{display:block;height:12px;border-radius:6px;background:var(--ac)}
+.btn{border:2px solid var(--bd);background:var(--sf);border-radius:999px;padding:5px 14px;font-weight:700;font-size:14px}
+.btn.p{background:linear-gradient(135deg,#FFB3E1,#B79CFF);color:#2A1F4D;box-shadow:2px 2px 0 var(--bd)}
+.btn.d{background:var(--red);color:#fff;border-color:var(--red)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+input[type=search],input[type=text],input[type=password]{width:100%;padding:10px 14px;border:2px solid var(--bd);border-radius:12px;background:var(--sf);margin-bottom:12px}
+.tl{margin:0;padding-left:18px;color:var(--mu);font-size:14px}
+.tr{background:var(--bg);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;max-height:300px;overflow-y:auto}
+.m{max-width:78%;padding:7px 12px;border-radius:14px;font-size:14px;color:#2A1F4D}.m small{display:block;font-size:11px;opacity:.7}
+.A{align-self:flex-start;background:var(--mint)}.B{align-self:flex-end;background:var(--lav)}
+.hl{background:#FFE46B;border-radius:3px}.blur{filter:blur(6px)}
+.log{font:13px/1.6 ui-monospace,Menlo,monospace;color:var(--mu);margin:0;padding:0;list-style:none}.log li{border-top:1px solid var(--bd);padding:6px 0}
+.sec{display:none}.sec.on{display:block}
+.mute{color:var(--mu);font-size:13px}
+
+.login{max-width:360px;margin:12vh auto;padding:0 16px}.sel{outline:3px solid var(--ac)}select{border:2px solid var(--bd);border-radius:10px;padding:8px;background:var(--sf)}.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.row input{margin:0;flex:1;min-width:180px}label{font-size:14px;display:flex;gap:6px;align-items:center}
+
+.tag{display:inline-block;border:1.5px solid var(--bd);border-radius:999px;padding:0 8px;font-size:11px;font-weight:800;background:var(--peach);color:#2A1F4D}.tag.red{background:var(--pink)}
+.m small{display:block;opacity:.7;font-size:11px}.m img{max-width:200px;border-radius:10px;filter:blur(14px);cursor:pointer}.m img.u{filter:none}.m audio{max-width:220px}
+.tr{max-height:420px}.sub{margin:14px 0 6px}hr{border:none;border-top:2px dashed var(--bd);margin:16px 0}.row .btn{margin:0}
+</style></head><body>
+<div id="lg" class="login"><div class="card"><h2>Admin sign in</h2><input type="password" id="pw" placeholder="Password" autocomplete="current-password"><button class="btn p" id="go">Sign in</button> <button class="btn" id="demo">Try demo data</button><p class="mute" id="le"></p></div></div>
+<div id="app" style="display:none">
+<header><span class="brand">HBUC Chat · Admin</span><span class="pill demo" id="dm" style="display:none">Demo data</span><button class="btn" id="th">Theme</button><button class="btn" id="out">Sign out</button></header>
+<div class="layout"><nav id="nav"><button data-s="ov" aria-current="true">Overview</button><button data-s="ch">All chats</button><button data-s="us">Device history</button><button data-s="ar">Search</button><button data-s="an">Analytics</button><button data-s="cs">Cases</button><button data-s="au">Audit log</button></nav><main>
+<section class="sec on" id="ov"><h2>Live overview</h2><div class="stats" id="ovs"></div></section>
+<section class="sec" id="ch"><h2>All chats</h2>
+ <div class="row"><label>From <input type="date" id="fd" style="margin:0"></label><label>To <input type="date" id="td" style="margin:0"></label><select id="stf" aria-label="Status"><option value="">All</option><option value="live">Live now</option><option value="ended">Ended</option></select><button class="btn p" id="ld">Load</button></div>
+ <div class="row"><span class="mute">Export this date range:</span><button class="btn" data-xr="txt">TXT</button><button class="btn" data-xr="csv">CSV</button><button class="btn" data-xr="json">JSON</button></div>
+ <div class="two"><div class="card tbl"><table><thead><tr><th>When (BD)</th><th>A / B</th><th>Msgs</th><th>Status</th></tr></thead><tbody id="cl"></tbody></table></div><div class="card" id="cd"><h3>Open a chat</h3><p class="mute">Click a row to read the conversation.</p></div></div></section>
+<section class="sec" id="us"><h2>Device history</h2><p class="mute">Every conversation one device has had, and with whom. Open it from any chat, or paste a device ID.</p>
+ <div class="row"><input type="text" id="uid" placeholder="Full device ID"><button class="btn p" id="ug">Show</button></div><div class="card" id="ud"><p class="mute">Nothing selected.</p></div></section>
+<section class="sec" id="ar"><h2>Search the archive</h2>
+ <div class="row"><input type="search" id="q" placeholder="Type a word or a whole sentence" aria-label="Search"><button class="btn p" id="sb">Search</button></div>
+ <div class="row"><label><input type="checkbox" id="ex"> Exact phrase only</label><label>From <input type="date" id="sfd" style="margin:0"></label><label>To <input type="date" id="std" style="margin:0"></label></div>
+ <p class="mute">Without “exact phrase”, a message matches when it contains every word you typed. Searches the latest 300 chats in the range.</p>
+ <div class="two"><div class="card tbl" id="sr"><p class="mute">Results appear here.</p></div><div class="card" id="sd"><h3>Transcript</h3></div></div></section>
+<section class="sec" id="an"><h2>Analytics</h2><div class="stats" id="ans"></div>
+ <div class="two"><div class="card"><h3>Chats per day (14 days)</h3><svg id="c1" viewBox="0 0 480 160" width="100%" role="img" aria-label="Chats per day"></svg></div><div class="card"><h3>Messages per day</h3><svg id="c2" viewBox="0 0 480 160" width="100%" role="img" aria-label="Messages per day"></svg></div></div>
+ <div class="two"><div class="card"><h3>Chats started by hour (Bangladesh time)</h3><svg id="c3" viewBox="0 0 480 160" width="100%" role="img" aria-label="Chats by hour"></svg></div><div class="card"><h3>Most used words</h3><div id="tw"></div><h3 style="margin-top:14px">Reports by reason</h3><div id="rr"></div></div></div></section>
+<section class="sec" id="cs"><h2>Cases</h2><div class="two"><div class="card tbl"><table><thead><tr><th>Case</th><th>Priority</th><th>Reason</th><th>Status</th><th>When</th></tr></thead><tbody id="cb"></tbody></table></div><div class="card" id="cdt"><h3>Select a case</h3></div></div></section>
+<section class="sec" id="au"><h2>Audit log</h2><div class="card"><ul class="log" id="al"></ul></div></section>
+</main></div></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],root=document.documentElement;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=t=>t?new Date(t).toLocaleString([],{dateStyle:"medium",timeStyle:"short"}):"";
+let tok=null,DEMO=false;try{tok=sessionStorage.getItem("tk")}catch(e){}
+async function api(p,o={}){if(DEMO)return mock(p,o);const r=await fetch("/api/admin/"+p,{method:o.body?"POST":"GET",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:o.body?JSON.stringify(o.body):undefined});if(r.status===401){out();throw 0}const j=await r.json();if(!r.ok)throw new Error(j.error||"Error");return j}
+async function dl(qs,name){if(DEMO){alert("Export works on the live site.");return}const r=await fetch("/api/admin/export?"+qs,{headers:{Authorization:"Bearer "+tok}});if(!r.ok){alert("Export failed");return}const u=URL.createObjectURL(await r.blob()),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),2e3)}
+function out(){tok=null;DEMO=false;try{sessionStorage.removeItem("tk")}catch(e){}$("#app").style.display="none";$("#lg").style.display="block"}
+function inn(){$("#lg").style.display="none";$("#app").style.display="block";$("#dm").style.display=DEMO?"":"none";ov()}
+$("#go").onclick=async()=>{try{const r=await fetch("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:$("#pw").value})}),d=await r.json();if(!d.token){$("#le").textContent=d.error||"Failed";return}tok=d.token;try{sessionStorage.setItem("tk",tok)}catch(e){}$("#pw").value="";inn()}catch(e){$("#le").textContent="Cannot reach the server."}};
+$("#pw").onkeydown=e=>{if(e.key=="Enter")$("#go").click()};$("#demo").onclick=()=>{DEMO=true;inn()};$("#out").onclick=out;
+$("#th").onclick=()=>{const d=root.dataset.theme=="dark"||(!root.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches);root.dataset.theme=d?"light":"dark"};
+const LOAD={ov,ch:chats,an:analytics,cs:cases,au:audit};
+function tab(s){$$("#nav button").forEach(x=>x.dataset.s==s?x.setAttribute("aria-current","true"):x.removeAttribute("aria-current"));$$(".sec").forEach(x=>x.classList.toggle("on",x.id==s));if(LOAD[s])LOAD[s]()}
+$("#nav").onclick=e=>{const b=e.target.closest("button");if(b)tab(b.dataset.s)};
+async function ov(){const d=await api("overview"),C=["--mint","--sky","--lav","--peach","--pink","--mint"];$("#ovs").innerHTML=[["Online now",d.online],["In queue",d.queue],["Active chats",d.active],["Chats today",d.chatsToday],["Messages today",d.msgsToday],["Open cases",d.open]].map((x,i)=>`<div class="st" style="background:var(${C[i]})"><b>${x[1]}</b><span>${x[0]}</span></div>`).join("")}
+/* ----- chats ----- */
+const rng=(a,b)=>{const p=new URLSearchParams();if($(a).value)p.set("from",new Date($(a).value).getTime());if($(b).value)p.set("to",new Date($(b).value).getTime()+864e5);return p};
+let CL=[];async function chats(){const p=rng("#fd","#td");if($("#stf").value)p.set("status",$("#stf").value);CL=await api("chats?"+p);
+ $("#cl").innerHTML=CL.map((c,i)=>`<tr class="rw" tabindex="0" data-i="${i}"><td>${fmt(c.t)}</td><td>${(c.a||"").slice(0,6)} / ${(c.b||"").slice(0,6)}</td><td>${c.n||0}</td><td><span class="b ${c.end?"lo":"ok"}">${c.end?(c.why||"ended"):"live"}</span></td></tr>`).join("")||'<tr><td colspan="4" class="mute">No chats in this range.</td></tr>'}
+$("#ld").onclick=chats;$$("[data-xr]").forEach(b=>b.onclick=()=>dl(rng("#fd","#td")+"&fmt="+b.dataset.xr,"hbuc-chats."+b.dataset.xr));
+$("#cl").onclick=e=>{const r=e.target.closest("tr[data-i]");if(r){$$("#cl tr").forEach(x=>x.classList.remove("sel"));r.classList.add("sel");show(CL[+r.dataset.i].cid,"#cd")}};
+function bubble(d,m){const sd=m.u===d.meta.a?"A":"B";let c;
+ if(m.k=="text")c=esc(m.x)+(m.edits?' <span class="tag">edited</span><div class="mute">'+m.edits.map(e=>"was: "+esc(e.x)).join("<br>")+"</div>":"");
+ else if(m.k=="sticker")c=esc(m.x);else if(m.k=="gif")c='<span class="mute">[GIF]</span> '+esc(m.x);
+ else c='<button class="btn" data-m="'+d.cid+"|"+m.id+'">Load '+(m.k=="image"?"photo":"voice note")+'</button><span></span>';
+ if(m.unsent)c+=' <span class="tag red">unsent by sender</span>';
+ return`<div class="m ${sd}"><small>${sd} · ${esc(m.u.slice(0,8))} · ${new Date(m.t).toLocaleString()}</small>${c}</div>`}
+function trans(d){return`<div class="tr">${d.msgs.map(m=>bubble(d,m)).join("")||'<p class="mute">Empty.</p>'}</div>`}
+async function show(cid,t){const d=await api("chat?cid="+cid);$(t).innerHTML=`<h3>Chat ${cid.slice(-6)} · ${fmt(d.meta.t)} · ${d.status||"ended"}</h3><p class="mute">Device A <b>${esc((d.meta.a||"").slice(0,8))}</b> · Device B <b>${esc((d.meta.b||"").slice(0,8))}</b></p>`+trans(d)+
+ `<div class="acts"><button class="btn" data-x="txt">Export TXT</button><button class="btn" data-x="csv">CSV</button><button class="btn" data-x="json">JSON</button><button class="btn" data-u="${d.meta.a}">All chats of A</button><button class="btn" data-u="${d.meta.b}">All chats of B</button></div>
+ <div class="row" style="margin-top:10px"><input type="text" class="why" placeholder="Reason to view IP (required)" style="margin:0"><button class="btn" data-ip="${cid}">View IP</button></div><p class="mute ipo">IP views are audit-logged.</p>`;$(t).dataset.cid=cid}
+document.addEventListener("click",async e=>{const b=e.target.closest("button,img.mi");if(!b)return;const card=b.closest("[data-cid]")||b.closest(".card");
+ if(b.dataset.m){const[c,i]=b.dataset.m.split("|");b.disabled=true;try{const r=await api("media?cid="+c+"&id="+i);b.nextElementSibling.innerHTML=r.k=="voice"?'<audio controls src="'+r.d+'"></audio>':'<img class="mi" src="'+r.d+'" alt="Photo (click to unblur)">';b.remove()}catch(x){b.textContent="Not available"}}
+ else if(b.classList.contains("mi"))b.classList.toggle("u");
+ else if(b.dataset.x)dl("cid="+card.dataset.cid+"&fmt="+b.dataset.x,"chat."+b.dataset.x);
+ else if(b.dataset.u){tab("us");$("#uid").value=b.dataset.u;user()}
+ else if(b.dataset.ip){const w=card.querySelector(".why").value.trim(),o=card.querySelector(".ipo");if(w.length<5){o.textContent="Enter a reason first.";return}try{const r=await api("ip",{body:{cid:b.dataset.ip,reason:w}});o.textContent="A: "+r.A.filter(Boolean).join(" · ")+"   |   B: "+r.B.filter(Boolean).join(" · ")}catch(x){o.textContent=x.message}}
+ else if(b.dataset.ex)dl("uid="+b.dataset.ex+"&fmt="+b.dataset.f,"device-history."+b.dataset.f);
+ else if(b.dataset.all)user(true)},true);
+/* ----- device history ----- */
+async function user(full){const id=$("#uid").value.trim();if(!id)return;const d=await api("user?uid="+encodeURIComponent(id)+(full===true?"&full=1":""));
+ let h=`<h3>Device ${esc(id.slice(0,8))} · ${d.chats.length} conversation(s)</h3><div class="acts" style="margin:0 0 10px"><button class="btn p" data-all="1">Show all conversations together</button><button class="btn" data-ex="${esc(id)}" data-f="txt">Export TXT</button><button class="btn" data-ex="${esc(id)}" data-f="csv">CSV</button><button class="btn" data-ex="${esc(id)}" data-f="json">JSON</button></div>`;
+ if(d.full)h+=d.full.map(c=>{const o=c.meta.a==id?c.meta.b:c.meta.a;return`<hr><h4 class="sub">${fmt(c.meta.t)} · with device ${esc((o||"").slice(0,8))} · ${c.msgs.length} msgs</h4>`+trans(c)}).join("");
+ else h+=`<div class="tbl"><table><thead><tr><th>When</th><th>With device</th><th>Msgs</th><th></th></tr></thead><tbody>${d.chats.map(c=>`<tr class="rw" data-o="${c.cid}"><td>${fmt(c.t)}</td><td>${esc(((c.a==id?c.b:c.a)||"").slice(0,8))}</td><td>${c.n||0}</td><td>${c.why||(c.end?"ended":"live")}</td></tr>`).join("")}</tbody></table></div><div id="uo"></div>`;
+ $("#ud").innerHTML=h}
+$("#ug").onclick=()=>user();$("#ud").onclick=e=>{const r=e.target.closest("tr[data-o]");if(r)show(r.dataset.o,"#uo")};
+/* ----- search ----- */
+async function search(){const q=$("#q").value.trim();if(!q)return;const p=rng("#sfd","#std");p.set("q",q);p.set("exact",$("#ex").checked?1:0);const d=await api("search?"+p),re=new RegExp("("+q.split(/\s+/).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")","gi");
+ $("#sr").innerHTML=d.length?`<table><thead><tr><th>When</th><th>Hits</th><th>Match</th></tr></thead><tbody>${d.map(s=>`<tr class="rw" tabindex="0" data-id="${s.cid}"><td>${fmt(s.t)}</td><td>${s.hits}</td><td>${s.sample.map(x=>esc(x).replace(re,'<span class="hl">$1</span>')).join("<br>")}</td></tr>`).join("")}</tbody></table>`:'<p class="mute">No messages match.</p>'}
+$("#sb").onclick=search;$("#q").onkeydown=e=>{if(e.key=="Enter")search()};$("#sr").onclick=e=>{const r=e.target.closest("tr[data-id]");if(r)show(r.dataset.id,"#sd")};
+/* ----- analytics ----- */
+function bars(id,v,lab,col){const mx=Math.max(1,...v),w=480/v.length;$(id).innerHTML=v.map((x,i)=>`<rect x="${i*w+3}" y="${135-x/mx*120}" width="${w-6}" height="${x/mx*120}" rx="4" fill="${col}"/><text x="${i*w+w/2}" y="${132-x/mx*120}" font-size="9" text-anchor="middle" fill="currentColor">${x||""}</text><text x="${i*w+w/2}" y="152" font-size="8" text-anchor="middle" fill="currentColor">${lab[i]}</text>`).join("")}
+async function analytics(){const d=await api("analytics"),C=["--mint","--sky","--lav","--peach","--pink","--mint","--sky","--lav","--peach"],t=d.totals;
+ $("#ans").innerHTML=[["Total chats",t.sessions],["Total messages",t.messages],["Devices (14 days)",t.devices],["Avg chat length",d.avgSec+" s"],["Msgs per chat",d.avgMsgs],["Chats under 30 s",d.shortPct+"%"],["Returning devices",d.returningPct+"%"],["Reports per 100 chats",d.reportPct],["Photos / voice",d.media.image+" / "+d.media.voice]].map((x,i)=>`<div class="st" style="background:var(${C[i]})"><b>${x[1]}</b><span>${x[0]}</span></div>`).join("");
+ bars("#c1",d.sessions,d.days.map(x=>x.slice(8)),"#9B7BFF");bars("#c2",d.messages,d.days.map(x=>x.slice(8)),"#FF8AD0");bars("#c3",d.hours,d.hours.map((_,i)=>i%3?"":i),"#5FD3A6");
+ const mx=d.topWords[0]?d.topWords[0][1]:1;$("#tw").innerHTML=d.topWords.map(w=>`<div class="bar"><span style="width:90px">${esc(w[0])}</span><i style="width:${w[1]/mx*140}px"></i><span>${w[1]}</span></div>`).join("")||'<p class="mute">No data yet.</p>';
+ $("#rr").innerHTML=Object.entries(d.reasons).map(r=>`<span class="b md">${esc(r[0])}: ${r[1]}</span> `).join("")||'<p class="mute">No reports yet.</p>'}
+/* ----- cases ----- */
+let CS=[];const pc={High:"hi",Medium:"md",Low:"lo"};
+async function cases(){CS=await api("cases");$("#cb").innerHTML=CS.map((c,i)=>`<tr class="rw" tabindex="0" data-i="${i}"><td>${c.id}</td><td><span class="b ${pc[c.priority]}">${c.priority}</span></td><td>${esc(c.reason)}</td><td>${c.status}</td><td>${fmt(c.t)}</td></tr>`).join("")||'<tr><td colspan="5" class="mute">No cases yet.</td></tr>'}
+function oc(i){const c=CS[i];$("#cdt").innerHTML=`<h3>${c.id} · ${esc(c.reason)}</h3><p class="mute">Code ${esc(c.code)} · subject device ${esc((c.subject||"").slice(0,8))}</p><ul class="tl">${c.thread.map(m=>`<li><b>${m.from}</b>: ${esc(m.text)}</li>`).join("")||"<li>No messages from the reporter.</li>"}</ul>
+<div class="row" style="margin-top:10px"><input type="text" id="rp" placeholder="Reply to reporter" style="margin:0"><button class="btn p" data-a="reply">Send</button></div>
+<div class="acts">${[["review","In review"],["dismiss","Dismiss"],["warn","Warn + close"],["shadow","Shadow-ban"],["temp24","Ban 24h"],["temp7","Ban 7 days"],["perm","Permanent ban"]].map(a=>`<button class="btn ${a[0]=="perm"?"d":""}" data-a="${a[0]}">${a[1]}</button>`).join("")}</div><p class="mute">Bans attach to the device token, never to an IP address.</p>
+<div class="acts"><button class="btn" id="vc">Open the chat</button></div><div id="co"></div>`;
+ $$("#cdt [data-a]").forEach(b=>b.onclick=async()=>{await api("case",{body:{id:c.id,action:b.dataset.a,text:$("#rp").value}});await cases();oc(i)});$("#vc").onclick=()=>show(c.cid,"#cdt")}
+$("#cb").onclick=e=>{const r=e.target.closest("tr[data-i]");if(r)oc(+r.dataset.i)};
+async function audit(){const d=await api("audit");$("#al").innerHTML=d.map(e=>`<li>${fmt(e.t)} · <b>${esc(e.a)}</b> · ${esc(e.d||"")}</li>`).join("")}
+/* ----- demo data (only used by “Try demo data”) ----- */
+function mock(p){const now=Date.now(),A="aaaaaaaa1111111111111111",Bd="bbbbbbbb2222222222222222",Cd="cccccccc3333333333333333",m=(u,t,k,x,o)=>({id:"x"+t,u,t:now-t*6e4,k,x,...o});
+ const chat=(cid,a,b,mins,ms)=>({cid,meta:{a,b,t:now-mins*6e4,n:ms.length},status:"ended",msgs:ms}),
+ C1=chat("demo1aaaaaa",A,Bd,50,[m(A,49,"text","hey, which dept?"),m(Bd,48,"text","cse. you?"),m(A,47,"text","bba, exam tomorrow",{}),m(Bd,46,"text","good luck! see you at canteen",{e:1,edits:[{t:1,x:"good luk"}]}),m(A,45,"image",null),m(Bd,44,"text","wrong chat, sorry",{unsent:1})]),
+ C2=chat("demo2bbbbbb",A,Cd,300,[m(Cd,299,"text","hello"),m(A,298,"text","hi! exam stress today"),m(Cd,297,"voice",null),m(A,296,"sticker","☕")]);
+ const L=[{cid:"demo1aaaaaa",a:A,b:Bd,t:now-50*6e4,n:6,end:now-40*6e4,why:"left"},{cid:"demo2bbbbbb",a:A,b:Cd,t:now-300*6e4,n:4,end:now-290*6e4,why:"report"},{cid:"demo3cccccc",a:Bd,b:Cd,t:now-5*6e4,n:2}];
+ if(p.startsWith("overview"))return{online:214,queue:9,active:87,chatsToday:412,msgsToday:9034,open:2};
+ if(p.startsWith("chats"))return L;if(p.startsWith("chat?"))return p.includes("demo2")?C2:C1;if(p.startsWith("media"))return{k:"image",d:"data:image/svg+xml;utf8,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='200' height='130'><rect width='200' height='130' fill='%23B8F2D6'/><text x='100' y='70' text-anchor='middle' font-size='20'>demo photo</text></svg>")};
+ if(p.startsWith("user"))return{uid:A,chats:L.slice(0,2),full:p.includes("full")?[C1,C2]:undefined};
+ if(p.startsWith("search"))return[{cid:"demo1aaaaaa",t:now-50*6e4,hits:1,sample:["bba, exam tomorrow"]},{cid:"demo2bbbbbb",t:now-300*6e4,hits:1,sample:["hi! exam stress today"]}];
+ if(p.startsWith("analytics")){const d=[...Array(14)].map((_,i)=>new Date(now-(13-i)*864e5).toISOString().slice(0,10));return{days:d,sessions:d.map((_,i)=>120+i*9%50),messages:d.map((_,i)=>2600+i*130%900),hours:[...Array(24)].map((_,i)=>i>=19||i<2?80+i*3:12+i),totals:{sessions:2840,messages:51200,devices:690,cases:14},avgSec:318,avgMsgs:18.4,shortPct:21,reportPct:.5,returningPct:63,topWords:[["exam",120],["canteen",96],["class",80],["tea",51]],reasons:{abuse:6,spam:5,bot:3},media:{image:410,voice:96}}}
+ if(p.startsWith("cases"))return[{id:"C-1002",code:"HB-7K2Q",reason:"abuse",cid:"demo2bbbbbb",priority:"High",status:"Open",t:now-290*6e4,subject:Cd,thread:[{from:"user",text:"he kept insulting me"}]},{id:"C-1001",code:"HB-91AC",reason:"spam",cid:"demo1aaaaaa",priority:"Medium",status:"In review",t:now-3e6,subject:Bd,thread:[]}];
+ if(p.startsWith("audit"))return[{t:now-1e5,a:"Login",d:"demo"},{t:now-2e5,a:"Archive search",d:"exam"}];return{ok:1}}
+if(tok)inn();
+</script></body></html>

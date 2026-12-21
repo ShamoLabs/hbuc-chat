@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HBUC Chat – Talk to one random stranger</title>
+<meta name="claude:search" content="An anonymous one-to-one student chat with WhatsApp-style features: reply, edit, unsend, reactions, photos, voice notes, GIFs and an animated emoji panel. Pastel lavender, pink and mint design, light and dark themes, phone and desktop layouts. Runs in demo mode with a bot partner when the chat server is not reachable.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#7A4DFF">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#E9E0FF;--sf:#FFFBFF;--ink:#2A1F4D;--mu:#6F6394;--ac:#7A4DFF;--ac2:#B04DFF;--bd:#2A1F4D;--pink:#FFD6EC;--mint:#B8F2D6;--sky:#BFE8FF;--them:#DDF7EA;--in:#fff;--c1:#EBE3FF;--c2:#DDF1FF;--g1:#FFD6EC;--g2:#D9CCFF;--g3:#BFE8FF;--sh:#A78BFF;--rd:#D6336C;--ok:#1E9E5A;
+box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B0617;--sf:#18102E;--ink:#F3EEFF;--mu:#B7A8E6;--ac:#B79CFF;--ac2:#D08CFF;--bd:#6552B8;--pink:#2B1650;--mint:#1D3F3A;--sky:#13264A;--them:#2A2150;--in:#2B2058;--c1:#120B26;--c2:#171033;--g1:#2B1650;--g2:#1A1238;--g3:#10224A;--sh:#3C2E85;--rd:#FF7AA8}}
+:root[data-theme="dark"]{--bg:#0B0617;--sf:#18102E;--ink:#F3EEFF;--mu:#B7A8E6;--ac:#B79CFF;--ac2:#D08CFF;--bd:#6552B8;--pink:#2B1650;--mint:#1D3F3A;--sky:#13264A;--them:#2A2150;--in:#2B2058;--c1:#120B26;--c2:#171033;--g1:#2B1650;--g2:#1A1238;--g3:#10224A;--sh:#3C2E85;--rd:#FF7AA8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg) radial-gradient(rgba(122,77,255,.18) 2px,transparent 2.5px) 0 0/22px 22px;color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;display:flex;justify-content:center;align-items:center;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+#app{width:100%;height:var(--vh,100dvh);display:grid;grid-template-columns:minmax(0,1fr);background:var(--sf);overflow:hidden;position:relative;max-width:1060px}
+#side{display:none}
+#stage{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column}
+@media (min-width:900px){body{padding:24px}#app{height:min(860px,calc(100dvh - 48px));border:2px solid var(--bd);border-radius:26px;box-shadow:10px 10px 0 var(--sh);grid-template-columns:290px minmax(0,1fr)}
+#side{display:flex;flex-direction:column;gap:14px;padding:22px 20px;background:linear-gradient(170deg,var(--g1),var(--g2) 60%,var(--g3));border-right:2px solid var(--bd)}}
+.logo{font-weight:800;font-size:22px;display:flex;align-items:center;gap:8px}.logo svg{width:28px;height:28px}
+.pillc{display:inline-flex;align-items:center;gap:8px;background:var(--sf);border:2px solid var(--bd);border-radius:999px;padding:3px 12px;font-weight:700;font-size:14px;width:max-content}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);display:inline-block;animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(30,158,90,.6)}70%,100%{box-shadow:0 0 0 8px rgba(30,158,90,0)}}
+.tip{background:var(--sf);border:2px solid var(--bd);border-radius:16px;padding:12px 14px;font-size:14px;color:var(--mu)}.tip b{color:var(--ink)}
+.scr{display:none;flex:1;min-height:0;flex-direction:column}
+.scr.on{display:flex;animation:scr .38s cubic-bezier(.2,.8,.3,1)}
+@keyframes scr{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hb{display:flex;align-items:center;justify-content:space-between;padding:12px 16px}
+.ib{background:none;border:none;width:38px;height:38px;border-radius:50%;font-size:19px;display:grid;place-items:center;transition:background .15s,transform .12s}
+.ib:hover{background:rgba(122,77,255,.15)}.ib:active{transform:scale(.88)}
+.ctr{margin:auto;width:100%;max-width:440px;padding:20px 22px;text-align:center}
+h1{font-size:clamp(26px,5vw,34px);line-height:1.12;margin:0 0 8px;font-weight:800}
+.sub{color:var(--mu);margin:0 0 18px}
+.card{background:var(--sf);border:2px solid var(--bd);border-radius:20px;padding:16px 18px;margin:14px 0;box-shadow:4px 4px 0 var(--sh);text-align:left}
+.cta{width:100%;background:linear-gradient(135deg,#FFB3E1,#B79CFF);color:#2A1F4D;border:2px solid var(--bd);border-radius:999px;padding:14px;font-weight:800;font-size:18px;box-shadow:3px 3px 0 var(--bd);transition:transform .1s,box-shadow .1s}
+.cta:hover{transform:translateY(-1px)}.cta:active{transform:translate(3px,3px);box-shadow:none}.cta.alt{background:var(--sf);color:var(--ink)}
+.lnk{color:var(--ac);font-weight:700}
+#s-terms,#s-home{background:linear-gradient(160deg,var(--g1),var(--g2) 55%,var(--g3))}
+#s-search{background:linear-gradient(160deg,var(--mint),var(--sky))}
+#s-help{background:linear-gradient(160deg,var(--pink),var(--g2))}
+#s-after{background:linear-gradient(160deg,var(--g3),var(--mint))}
+.radar{position:relative;width:120px;height:120px;margin:0 auto 22px}.radar i{position:absolute;inset:0;border:3px solid var(--ac);border-radius:50%;animation:rad 2.2s infinite;opacity:0}.radar i:nth-child(2){animation-delay:.7s}.radar i:nth-child(3){animation-delay:1.4s}.radar b{position:absolute;inset:36px;border-radius:50%;background:var(--ac);display:grid;place-items:center;font-size:24px;animation:bob 1.6s ease-in-out infinite}
+@keyframes rad{from{transform:scale(.3);opacity:.9}to{transform:scale(1.25);opacity:0}}@keyframes bob{50%{transform:scale(1.12)}}
+.code{font:800 30px Nunito;letter-spacing:4px;background:var(--in);border:2px dashed var(--bd);border-radius:12px;padding:10px;margin:12px 0}
+details{margin-top:12px;color:var(--mu);font-size:14px}details input{font:inherit;padding:8px 12px;border:2px solid var(--bd);border-radius:10px;background:var(--in);margin:8px 6px 0 0}
+/* chat */
+#s-chat{background:var(--sf)}
+.onl{font-size:12px;font-weight:700;text-align:center;padding:3px;background:var(--sky);border-bottom:1px solid var(--bd);display:flex;gap:6px;justify-content:center;align-items:center}
+.top{display:flex;align-items:center;gap:8px;padding:5px 8px 5px 12px;min-height:50px;background:var(--pink);border-bottom:2px solid var(--bd)}
+.av{width:34px;height:34px;border-radius:50%;background:var(--mint);border:2px solid var(--bd);display:grid;place-items:center;font-size:17px;flex:none}
+.nxt{flex:none;background:linear-gradient(135deg,#FFB3E1,#B79CFF);color:#2A1F4D;border:2px solid var(--bd);border-radius:999px;padding:8px 16px;font-weight:800;font-size:15px;letter-spacing:.8px;box-shadow:3px 3px 0 var(--bd);display:inline-flex;align-items:center;gap:6px;animation:glow 2.4s ease-in-out infinite;transition:transform .1s,box-shadow .1s}
+.nxt:hover{transform:translateY(-1px)}.nxt:active{transform:translate(3px,3px);box-shadow:none}
+@keyframes glow{50%{box-shadow:3px 3px 0 var(--bd),0 0 0 5px color-mix(in srgb,var(--ac) 28%,transparent)}}
+.who{flex:1;min-width:0;line-height:1.15}.who b{display:block;font-size:15px}.who small{font-size:12px;color:var(--mu)}
+.dots span{display:inline-block;width:5px;height:5px;margin:0 1px;border-radius:50%;background:var(--ac);animation:ty 1s infinite}.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}@keyframes ty{50%{transform:translateY(-4px)}}
+#log{flex:1;min-height:0;overflow-y:auto;padding:12px 40px 8px;display:flex;flex-direction:column;gap:3px;background:linear-gradient(180deg,var(--c1),var(--c2));overscroll-behavior:contain;scroll-behavior:smooth}
+.row{display:flex;flex-direction:column;max-width:80%;position:relative;animation:pop .26s cubic-bezier(.2,.9,.3,1.25)}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.92)}to{opacity:1;transform:none}}
+@media (min-width:900px){.row{max-width:68%}}
+.row.me{align-self:flex-end;align-items:flex-end}.row.them{align-self:flex-start;align-items:flex-start}
+.bub{padding:7px 12px 5px;border-radius:18px;word-wrap:break-word;overflow-wrap:anywhere;max-width:100%;position:relative}
+.me .bub{background:linear-gradient(135deg,#7A4DFF,#B04DFF);color:#fff;border-bottom-right-radius:5px}
+.them .bub{background:var(--them);border:1.5px solid var(--bd);border-bottom-left-radius:5px}
+.bub .tx{white-space:pre-wrap}.bub small{display:flex;gap:4px;justify-content:flex-end;font-size:11px;opacity:.75;margin-top:1px}
+.tk{font-style:normal;letter-spacing:-2px}.tk.s{color:#8FE3FF;opacity:1}.p .bub{opacity:.6}
+.un .bub,.bub.un{font-style:italic;opacity:.7;background:transparent!important;border:1.5px dashed var(--bd)!important;color:var(--mu)!important}
+.stk .bub{background:none!important;border:none!important;padding:0}.bigem{font-size:54px;line-height:1.1}.stk small{color:var(--mu)}
+.q{border-left:3px solid var(--ac2);padding:3px 8px;margin:0 0 5px;font-size:13px;background:rgba(0,0,0,.08);border-radius:8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pic{display:block;max-width:100%;max-height:300px;min-width:120px;min-height:80px;border-radius:12px;cursor:zoom-in;background:rgba(0,0,0,.1)}.pic.bl{filter:blur(22px);cursor:pointer}
+.row audio{height:38px;max-width:230px}
+.rx{display:flex;gap:3px;margin-top:-6px;z-index:1}.rx span{background:var(--sf);border:1.5px solid var(--bd);border-radius:999px;padding:0 6px;font-size:13px}
+.more{position:absolute;top:50%;margin-top:-13px;opacity:.55;background:var(--sf);border:1.5px solid var(--bd);border-radius:50%;width:26px;height:26px;font-size:15px;font-weight:800;line-height:1;padding:0;display:grid;place-items:center;transition:opacity .15s,transform .1s}.more:active{transform:scale(.88)}
+.me .more{left:-33px}.them .more{right:-33px}.row:hover .more,.more:focus-visible{opacity:1}.row.un .more,.row.p .more{display:none}
+.sys{align-self:center;font-size:12px;color:var(--mu);background:var(--sf);border:1px solid var(--bd);border-radius:999px;padding:2px 12px;margin:6px 0;text-align:center}
+.endbar{align-self:center;display:flex;gap:8px;margin:8px 0}.endbar .cta{width:auto;padding:8px 18px;font-size:15px}
+#down{position:absolute;right:14px;bottom:130px;width:38px;height:38px;border-radius:50%;background:var(--sf);border:2px solid var(--bd);box-shadow:2px 2px 0 var(--bd);display:none;z-index:4}
+.rpl{display:none;align-items:center;gap:8px;padding:6px 12px;background:var(--sky);border-top:2px solid var(--bd);font-size:13px}.rpl.on{display:flex;animation:scr .2s}.rpl div{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmp{display:flex;align-items:flex-end;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));border-top:2px solid var(--bd);background:var(--sf)}
+.box{flex:1;min-width:0;display:flex;align-items:flex-end;gap:2px;background:var(--in);border:2px solid var(--bd);border-radius:24px;padding:2px 4px 2px 4px;transition:border-color .15s,box-shadow .15s}
+.box:focus-within{border-color:var(--ac);box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 32%,transparent)}
+textarea{flex:1;min-width:0;resize:none;border:none;outline:none;box-shadow:none;background:none;min-height:42px;max-height:120px;padding:10px 6px;line-height:1.35;font-size:16px;overflow-y:hidden;scrollbar-width:none;display:block}
+textarea::-webkit-scrollbar{display:none}
+.box textarea:focus,.box textarea:focus-visible{outline:none;box-shadow:none}
+textarea::placeholder{color:var(--mu)}
+.fab{flex:none;width:46px;height:46px;border-radius:50%;border:2px solid var(--bd);background:linear-gradient(135deg,#7A4DFF,#B04DFF);color:#fff;font-size:20px;display:grid;place-items:center;box-shadow:2px 2px 0 var(--bd);transition:transform .12s}
+.fab:active{transform:scale(.9)}.fab.rec{background:var(--rd);animation:pulse2 1s infinite}@keyframes pulse2{50%{transform:scale(1.08)}}
+.recbar{display:none;flex:1;align-items:center;gap:10px;padding:8px 12px;background:var(--in);border:2px solid var(--rd);border-radius:24px;font-weight:700}.recbar.on{display:flex}.recbar i{width:10px;height:10px;border-radius:50%;background:var(--rd);animation:pulse2 1s infinite}
+#pnl{height:0;overflow:hidden;background:var(--sf);border-top:0 solid var(--bd);transition:height .32s cubic-bezier(.3,.9,.3,1),border-width .32s;display:flex;flex-direction:column}
+#pnl.open{height:min(310px,42dvh);border-top-width:2px}
+.hnd{padding:8px 0 4px;cursor:grab;touch-action:none;flex:none}.hnd i{display:block;width:44px;height:5px;border-radius:9px;background:var(--bd);opacity:.5;margin:0 auto}
+.tabs{display:flex;flex:none}.tabs button{flex:1;background:none;border:none;border-bottom:3px solid transparent;padding:6px;color:var(--mu);font-weight:700}.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ac)}
+#gq{display:none;margin:6px 10px 0;padding:8px 14px;border:2px solid var(--bd);border-radius:999px;background:var(--in);outline:none}
+.grid{flex:1;overflow-y:auto;display:flex;flex-wrap:wrap;padding:6px 8px;align-content:flex-start}.grid button{background:none;border:none;font-size:28px;width:12.5%;min-width:40px;padding:4px;border-radius:10px;transition:transform .1s,background .1s}.grid button:hover{background:rgba(122,77,255,.15)}.grid button:active{transform:scale(1.3)}
+.grid.st button{font-size:40px;width:20%}.grid.gif button{width:50%;padding:3px}.grid.gif img{width:100%;border-radius:10px;display:block}.pw{width:100%;text-align:center;font-size:11px;color:var(--mu)}.grid p{padding:8px;color:var(--mu)}
+/* overlays */
+.ov{position:absolute;inset:0;background:rgba(10,5,30,.5);display:flex;align-items:flex-end;z-index:20;opacity:0;pointer-events:none;transition:opacity .25s}.ov.on{opacity:1;pointer-events:auto}
+@media(min-width:900px){.ov{align-items:center;justify-content:center}}
+.sheet{background:var(--sf);color:var(--ink);width:100%;max-width:480px;max-height:88%;overflow-y:auto;border:2px solid var(--bd);border-bottom:none;border-radius:24px 24px 0 0;padding:6px 0 16px;transform:translateY(100%);transition:transform .32s cubic-bezier(.3,.9,.3,1)}
+.ov.on .sheet{transform:none}@media(min-width:900px){.sheet{border-bottom:2px solid var(--bd);border-radius:24px}}
+.sheet h2{margin:0;padding:14px 20px 6px;font-size:19px}.sheet p.rs{padding:0 20px;margin:0 0 6px;color:var(--mu);font-size:14px}
+.rw{display:flex;align-items:center;gap:12px;padding:13px 20px;border:none;border-top:1px solid color-mix(in srgb,var(--bd) 35%,transparent);width:100%;background:none;text-align:left;font-weight:600}.rw:hover{background:rgba(122,77,255,.1)}.rw span:first-child{flex:1}.rw .v{color:var(--mu);font-size:14px;font-weight:400}
+.tg{width:46px;height:26px;border-radius:999px;background:var(--bd);opacity:.45;position:relative;flex:none;transition:.2s}.tg::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s}[aria-pressed=true] .tg{background:var(--ac);opacity:1}[aria-pressed=true] .tg::after{left:23px}
+.btns{display:flex;gap:10px;padding:8px 20px 0}.btns .cta{font-size:16px;padding:11px}
+#ctx{position:fixed;z-index:40;display:none;background:var(--sf);border:2px solid var(--bd);border-radius:18px;box-shadow:4px 4px 0 var(--sh);min-width:200px;overflow:hidden;transform-origin:top left}#ctx.on{display:block;animation:pop .18s}
+#ctx .em{display:flex;justify-content:space-around;padding:6px 4px;border-bottom:1px solid var(--bd)}#ctx .em button{background:none;border:none;font-size:24px;border-radius:50%;width:38px;height:38px;transition:transform .1s}#ctx .em button:hover{transform:scale(1.25)}
+#ctx .it{display:block;width:100%;background:none;border:none;text-align:left;padding:10px 16px;font-weight:600}#ctx .it:hover{background:rgba(122,77,255,.12)}#ctx .it.d{color:var(--rd)}
+#lb{position:absolute;inset:0;background:rgba(0,0,0,.88);z-index:50;display:none;align-items:center;justify-content:center;padding:16px}#lb.on{display:flex;animation:scr .2s}#lb img{max-width:100%;max-height:100%;border-radius:12px}
+#toast{position:absolute;left:50%;bottom:90px;transform:translate(-50%,20px);background:var(--ink);color:var(--sf);padding:9px 18px;border-radius:999px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:60;max-width:90%;text-align:center}#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<aside id="side">
+  <div class="logo"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="9" fill="#7A4DFF"/><path d="M7 9h14v8h-7l-4 4v-4H7z" fill="#fff"/></svg>HBUC Chat</div>
+  <div class="pillc"><span class="dot"></span><span class="onc">–</span> online</div>
+  <div class="tip"><b>Anonymous.</b> No name, no signup. You are always “Stranger”.</div>
+  <div class="tip"><b>Tip.</b> Long-press (or right-click) a message to reply, react, edit or unsend.</div>
+  <div class="tip"><b>Stay safe.</b> Never share your phone number or address. Use the flag to report anyone.</div>
+  <button class="cta alt" id="setS" style="margin-top:auto;font-size:15px;padding:10px">⚙ Settings</button>
+</aside>
+<div id="stage">
+
+<section class="scr on" id="s-terms"><div class="ctr">
+  <div class="logo" style="justify-content:center;margin-bottom:14px"><svg viewBox="0 0 28 28" width="30" aria-hidden="true"><rect width="28" height="28" rx="9" fill="#7A4DFF"/><path d="M7 9h14v8h-7l-4 4v-4H7z" fill="#fff"/></svg>HBUC Chat</div>
+  <h1>Terms and Conditions</h1>
+  <div class="card"><p style="margin:0;font-weight:700">You must be 18 or older and a student of HBUC.</p>
+  <p style="margin:10px 0 0"><a class="lnk" href="/privacy" target="_blank" rel="noopener">How your data is handled</a></p></div>
+  <button class="cta" id="agree">I agree</button>
+  <p class="sub" style="margin:12px 0 0;font-size:13px">Tapping “I agree” means you accept the above and the linked page.</p>
+</div></section>
+
+<section class="scr" id="s-home"><div class="hb"><span class="pillc"><span class="dot"></span><span class="onc">–</span> online</span><button class="ib" id="setH" aria-label="Settings">⚙</button></div>
+<div class="ctr">
+  <div style="font-size:64px;animation:bob 2s ease-in-out infinite" aria-hidden="true">💬</div>
+  <h1>Talk to one random stranger.</h1><p class="sub">Anonymous chat for HBUC students.</p>
+  <button class="cta" id="start" style="font-size:20px">Start chat</button>
+  <details><summary>Have a case code?</summary><input id="codeIn" placeholder="HB-XXXX" aria-label="Case code"><button class="cta alt" style="width:auto;padding:8px 16px;font-size:15px" id="codeGo">Open case</button><div id="codeOut" style="margin-top:8px"></div></details>
+</div></section>
+
+<section class="scr" id="s-search"><div class="ctr"><div class="radar" aria-hidden="true"><i></i><i></i><i></i><b>🔍</b></div>
+  <h1 id="sl" aria-live="polite">Looking for someone…</h1><p class="sub"><span class="onc">–</span> students online</p>
+  <button class="cta alt" id="cancel" style="width:auto;padding:10px 26px;font-size:16px">Cancel</button></div></section>
+
+<section class="scr" id="s-chat">
+  <div class="onl"><span class="dot"></span><span><span class="onc">–</span> online</span></div>
+  <div class="top"><div class="av" aria-hidden="true">👤</div><div class="who"><b>Stranger</b><small id="stat">online</small></div>
+    <button class="ib" id="setC" aria-label="Settings">⚙</button><button class="nxt" id="nextB" aria-label="Next person">NEXT <span aria-hidden="true">⏭</span></button><button class="ib" id="repB" aria-label="Report" style="color:var(--rd)">⚑</button><button class="ib" id="endB" aria-label="End chat">✕</button></div>
+  <div id="log" aria-live="polite"></div>
+  <button id="down" aria-label="Scroll to latest">⌄</button>
+  <div class="rpl" id="rpl"><div id="rpt"></div><button class="ib" id="rpx" aria-label="Cancel">✕</button></div>
+  <div class="cmp">
+    <div class="box" id="box"><button class="ib" id="emB" aria-label="Emoji, GIFs and stickers">😊</button>
+      <textarea id="ta" rows="1" placeholder="Type a message" aria-label="Message" enterkeyhint="send" autocomplete="off"></textarea>
+      <button class="ib" id="imB" aria-label="Send a photo">📷</button></div>
+    <div class="recbar" id="recbar"><i></i><span id="rect">0:00</span><span style="flex:1"></span><button class="ib" id="recX" aria-label="Cancel recording">🗑</button></div>
+    <button class="fab" id="act" aria-label="Record voice note">🎤</button>
+  </div>
+  <div id="pnl"><div class="hnd" id="hnd"><i></i></div>
+    <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-k="e">Emoji</button><button role="tab" aria-selected="false" data-k="g">GIF</button><button role="tab" aria-selected="false" data-k="s">Stickers</button></div>
+    <input id="gq" type="search" placeholder="Search GIFs" aria-label="Search GIFs"><div class="grid" id="grid"></div></div>
+  <input type="file" id="fl" accept="image/*" hidden>
+</section>
+
+<section class="scr" id="s-help"><div class="ctr"><h1>Help is on the way</h1><p class="sub">The chat has ended and a case is open. Keep this code. Enter it on the home page to message the admins without sharing who you are.</p>
+  <div class="code" id="caseCode"></div><button class="cta" id="hDone">Back to home</button></div></section>
+
+<section class="scr" id="s-after"><div class="ctr"><h1>How was that chat?</h1><p class="sub">Your answer helps us match people better.</p>
+  <div class="btns" style="padding:0"><button class="cta alt" id="good">👍 Good</button><button class="cta alt" id="bad">👎 Not great</button></div>
+  <button class="cta" id="again" style="margin-top:12px">Chat again</button><button class="cta alt" id="help2" style="margin-top:10px">Get help</button></div></section>
+
+<div class="ov" id="ovS"><div class="sheet" role="dialog" aria-label="Settings"><h2>Settings</h2>
+  <button class="rw" id="thm"><span>Theme</span><span class="v" id="thv">Auto</span></button>
+  <button class="rw" id="snd" aria-pressed="true"><span>Sound effects</span><span class="tg"></span></button>
+  <button class="rw" id="blur" aria-pressed="true"><span>Blur incoming photos</span><span class="tg"></span></button>
+  <button class="rw" id="ent" aria-pressed="false"><span>Enter key sends message</span><span class="tg"></span></button>
+  <div class="btns"><button class="cta alt" data-close>Close</button></div></div></div>
+<div class="ov" id="ovC"><div class="sheet" role="dialog" aria-label="Confirm"><h2 id="cT"></h2><p class="rs" id="cP"></p><div class="btns"><button class="cta alt" data-close>Stay</button><button class="cta" id="cOk"></button></div></div></div>
+<div class="ov" id="ovR"><div class="sheet" role="dialog" aria-label="Report"><h2>Report and next</h2><p class="rs">Pick a reason. The chat ends, admins review it, and you meet someone new.</p>
+  <button class="rw" data-rep="spam"><span>📢 Spam, ads or selling</span></button><button class="rw" data-rep="bot"><span>🤖 Bot or AI</span></button>
+  <button class="rw" data-rep="abuse"><span>⚠️ Abuse or harassment</span></button><button class="rw" data-rep="unsafe"><span>🚨 Underage or unsafe</span></button>
+  <div class="btns"><button class="cta alt" data-close>Cancel</button></div></div></div>
+<div id="ctx" role="menu"></div><div id="lb"><img alt="Photo"></div><div id="toast" role="status"></div>
+</div></div>
+<script type="module">
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tm=t=>new Date(t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}),rid=()=>Math.random().toString(36).slice(2,10);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let LIVE=false;
+document.head.insertAdjacentHTML("beforeend","<style>@media(pointer:coarse){.bub{-webkit-touch-callout:none;user-select:none}}</style>");
+/* ---------- settings ---------- */
+const ST={theme:"auto",sound:true,blur:true,enter:!matchMedia("(pointer:coarse)").matches,...ls.get("st",{})},root=document.documentElement;
+const SW=[["snd","sound"],["blur","blur"],["ent","enter"]];
+function applyST(){ST.theme==="auto"?root.removeAttribute("data-theme"):root.dataset.theme=ST.theme;$("#thv").textContent=ST.theme[0].toUpperCase()+ST.theme.slice(1);SW.forEach(([a,b])=>$("#"+a).setAttribute("aria-pressed",ST[b]));ls.set("st",ST)}
+$("#thm").onclick=()=>{ST.theme={auto:"light",light:"dark",dark:"auto"}[ST.theme];applyST()};SW.forEach(([a,b])=>$("#"+a).onclick=()=>{ST[b]=!ST[b];applyST()});applyST();
+let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2600)}
+function beep(){if(!ST.sound)return;try{const c=beep.c||(beep.c=new AudioContext()),o=c.createOscillator(),g=c.createGain();o.frequency.value=720;g.gain.setValueAtTime(.08,c.currentTime);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.18);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.18)}catch(e){}}
+const go=id=>$$(".scr").forEach(s=>s.classList.toggle("on",s.id===id));
+const openO=id=>$(id).classList.add("on"),closeAll=()=>$$(".ov").forEach(o=>o.classList.remove("on"));
+$$("[data-close]").forEach(b=>b.onclick=closeAll);$$(".ov").forEach(o=>o.onclick=e=>{if(e.target===o)closeAll()});
+["#setS","#setH","#setC"].forEach(s=>$(s).onclick=()=>openO("#ovS"));
+/* keep the composer visible when the phone keyboard opens */
+function fit(){const h=(window.visualViewport&&visualViewport.height)||innerHeight;root.style.setProperty("--vh",h+"px");window.scrollTo(0,0);if(S.live&&atEnd(300))scrollEnd(1)}
+if(window.visualViewport)visualViewport.addEventListener("resize",fit);addEventListener("resize",fit);
+/* ---------- backends ---------- */
+const demo=(()=>{let h,n=0,T=[],msgs={},med={};const t=(f,ms)=>T.push(setTimeout(f,ms)),mk=o=>({id:"d"+(++n)+"xxxxxxxxx",t:Date.now(),...o}),put=m=>{msgs[m.id]=m;h.msg({...m})};
+const RP=["hey! which department are you in?","haha same here 😄","did you have class today?","exam next week, so stressed","canteen tea > everything ☕","tell me more","lol","nice! what do you study?","send me a photo of the canteen 😂"];
+return{async init(){return{uid:"me"}},online(cb){cb(214);setInterval(()=>cb(205+Math.random()*20|0),6e3)},
+ async match(cb){T.push(setTimeout(()=>cb("demo"),1400))},cancel(){T.forEach(clearTimeout);T=[]},
+ watch(c,hd){h=hd;hd.meta({status:"live",partner:"bot"});hd.presence(true);hd.seen(0);t(()=>put(mk({u:"bot",k:"text",x:"hi! 👋"})),1600);return()=>{T.forEach(clearTimeout);T=[]}},
+ async send(o){const m=mk({u:"me",k:o.k,x:o.x,r:o.reply,c:o.c});if(o.d){med[m.id]=o.d;m.mid=m.id}put(m);t(()=>h.seen(m.t+1),900);t(()=>h.typing(),1100);t(()=>put(mk({u:"bot",k:"text",x:RP[Math.random()*RP.length|0]})),2400+Math.random()*1400)},
+ async edit(id,x){const m=msgs[id];m.x=x;m.e=Date.now();put(m)},async unsend(id){const m=msgs[id];m.d=1;m.x=null;put(m)},
+ async react(id,e){const m=msgs[id];m.re=m.re||{};e?m.re.me=e:delete m.re.me;put(m)},typing(){},seen(){},async leave(){},async report(){return{code:"HB-DEMO"}},async media(c,id){return med[id]},async gif(){return{off:true,items:[]}}}})();
+async function makeLive(){
+ await new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="/socket.io/socket.io.js";sc.onload=res;sc.onerror=()=>rej(new Error("socket"));document.head.appendChild(sc)});
+ let tok=ls.get("tk",null),uid="";
+ async function sess(){const r=await fetch("/api/session",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:tok})});if(!r.ok)throw new Error("session");const j=await r.json();tok=j.token;uid=j.uid;ls.set("tk",tok)}
+ await sess();
+ const api=async(p,body,m,retry)=>{const r=await fetch("/api/"+p,{method:m||"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:m==="GET"?undefined:JSON.stringify(body||{})});
+  if(r.status===401&&!retry){await sess();return api(p,body,m,1)}
+  const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||"Something went wrong");e.data=j;throw e}return j};
+ const sock=io({auth:cb=>cb({token:tok}),transports:["websocket","polling"]});let W=null,cur=null,last=null,stopM=()=>{};
+ const on=(ev,fn)=>sock.on(ev,d=>{if(W&&d&&d.cid===W.cid)fn(W.h,d)});
+ on("meta",(h,d)=>h.meta({status:d.status,by:d.by}));on("msg",(h,d)=>h.msg(d.m));on("typing",h=>h.typing());on("seen",(h,d)=>h.seen(d.t||0));on("presence",(h,d)=>h.presence(!!d.on));
+ sock.on("connect",()=>{if(W)sock.emit("watch",{cid:W.cid})});
+ const upd=r=>{if(r&&r.m&&W)W.h.msg(r.m);return r};
+ return{uid,online(cb){const f=async()=>{try{cb((await(await fetch("/api/online")).json()).n)}catch(e){}};f();setInterval(f,1e4)},
+  async match(cb,onBan){let done=false,hb;const onM=(d,ack)=>{if(typeof ack==="function")ack();fin(d.cid)},fin=c=>{if(done)return;done=true;clearInterval(hb);sock.off("match",onM);cb(c)};
+   sock.on("match",onM);stopM=()=>{done=true;clearInterval(hb);sock.off("match",onM);api("cancel").catch(()=>{})};
+   const call=async()=>{try{const r=await api("match");if(r.cid)fin(r.cid)}catch(e){if(e.data&&e.data.banned&&!done){done=true;clearInterval(hb);sock.off("match",onM);onBan(e.data)}}};await call();hb=setInterval(()=>{if(!done)call()},15000)},
+  cancel(){stopM()},
+  watch(cid,h){cur=last=cid;W={cid,h};if(sock.connected)sock.emit("watch",{cid});return()=>{if(W&&W.cid===cid){sock.emit("unwatch",{cid});W=null}}},
+  send:o=>api("send",{cid:cur,...o}).then(upd),edit:(mid,x)=>api("edit",{cid:cur,mid,x}).then(upd),unsend:mid=>api("unsend",{cid:cur,mid}).then(upd),react:(mid,emoji)=>api("react",{cid:cur,mid,emoji}).then(upd),
+  typing(){sock.emit("typing",{cid:cur})},seen(t){sock.emit("seen",{cid:cur,t})},
+  async leave(why){const c=cur;cur=null;try{await api("leave",{cid:c,why})}catch(e){}},report:reason=>api("report",{cid:cur||last,reason}),
+  async media(cid,id){return(await api("media?cid="+encodeURIComponent(cid)+"&id="+encodeURIComponent(id),null,"GET")).d},gif:q=>api("gif?q="+encodeURIComponent(q||""),null,"GET")}}
+/* ---------- chat state ---------- */
+const S={uid:"",live:false,msgs:new Map(),pend:new Map(),mc:new Map(),seenImg:new Set(),pSeen:0,mySeen:0,pTyp:0,pOn:true,reply:null,edit:null,hid:new Set(),stop:null,first:true,disc:null,cid:null};
+let B=null;const ready=(async()=>{try{try{const h=await fetch("/api/health",{cache:"no-store"});LIVE=h.ok&&(await h.json()).ok===1}catch(e){LIVE=false}B=LIVE?await makeLive():demo;S.uid=(await(B.init?B.init():{uid:B.uid})).uid||B.uid;B.online(n=>$$(".onc").forEach(e=>e.textContent=n))}catch(e){console.error(e);toast("Could not connect. Check your internet and reload.")}})();
+const log=$("#log"),ta=$("#ta");
+const atEnd=(d=120)=>log.scrollHeight-log.scrollTop-log.clientHeight<d,scrollEnd=f=>log.scrollTo({top:log.scrollHeight,behavior:f?"auto":"smooth"});
+log.addEventListener("scroll",()=>{$("#down").style.display=atEnd(200)?"none":"block"});$("#down").onclick=()=>scrollEnd();
+const snip=m=>m.d?"Unsent message":m.k==="text"?m.x:m.k==="image"?"📷 Photo":m.k==="voice"?"🎤 Voice note":m.k==="gif"?"GIF":m.x||"";
+function sys(t){const d=document.createElement("div");d.className="sys";d.textContent=t;log.appendChild(d);scrollEnd(1)}
+async function media(m,n){let d=S.mc.get(m.id);if(!d){try{d=await B.media(S.cid,m.id);if(d)S.mc.set(m.id,d)}catch(e){}}if(!d){n.alt="Not available";return}n.src=d;if(n.tagName==="IMG"&&m.u!==S.uid&&ST.blur&&!S.seenImg.has(m.id))n.classList.add("bl")}
+function draw(m){if(S.hid.has(m.id))return;const mine=m.u===S.uid;let e=document.getElementById("m_"+m.id);if(!e){e=document.createElement("div");e.id="m_"+m.id;log.appendChild(e)}
+ e.className="row "+(mine?"me":"them")+(m.k==="sticker"&&!m.d?" stk":"")+(m.p?" p":"");e.dataset.id=m.id;let h="";
+ if(m.d)h='<div class="bub un">🚫 '+(mine?"You unsent this message":"This message was unsent")+"</div>";
+ else{let c="";if(m.r){const q=S.msgs.get(m.r);c+='<div class="q">'+(q?(q.u===S.uid?"You":"Stranger")+": "+esc(snip(q)):"Original message")+"</div>"}
+  if(m.k==="text")c+='<span class="tx">'+esc(m.x)+"</span>";else if(m.k==="sticker")c+='<span class="bigem">'+esc(m.x)+"</span>";
+  else if(m.k==="gif")c+='<img class="pic" src="'+esc(m.x)+'" alt="GIF" loading="lazy">';else if(m.k==="image")c+='<img class="pic" data-mid="'+esc(m.id)+'" alt="Photo">';
+  else if(m.k==="voice")c+='<audio controls preload="none" data-mid="'+esc(m.id)+'"></audio>';
+  const tk=mine?(m.p?'<i class="tk">🕓</i>':S.pSeen>=m.t?'<i class="tk s">✓✓</i>':'<i class="tk">✓</i>'):"";
+  h='<div class="bub">'+c+"<small>"+(m.e?"edited · ":"")+tm(m.t)+tk+"</small></div>";
+  const rx=m.re?Object.values(m.re).filter(Boolean):[];if(rx.length){const n={};rx.forEach(x=>n[x]=(n[x]||0)+1);h+='<div class="rx">'+Object.entries(n).map(([x,c])=>"<span>"+esc(x)+(c>1?" "+c:"")+"</span>").join("")+"</div>"}}
+ e.innerHTML=h+'<button class="more" aria-label="Message options">⋯</button>';e.querySelectorAll("[data-mid]").forEach(n=>media(m,n))}
+function onMsg(m){const had=S.msgs.has(m.id);S.msgs.set(m.id,m);
+ if(m.c&&S.pend.has(m.c)){const t=S.pend.get(m.c);S.pend.delete(m.c);S.msgs.delete(t);const te=document.getElementById("m_"+t);if(te)te.remove();if(S.mc.has(t))S.mc.set(m.id,S.mc.get(t))}
+ const stick=atEnd()||m.u===S.uid;draw(m);if(!had&&m.u!==S.uid&&!S.first){beep();if(!stick)toast("New message")}if(stick)scrollEnd(S.first);markSeen()}
+function markSeen(){if(!S.live||document.visibilityState!=="visible")return;let t=0;S.msgs.forEach(m=>{if(m.u!==S.uid&&!m.p&&m.t>t)t=m.t});if(t>S.mySeen){S.mySeen=t;B.seen(t)}}
+document.addEventListener("visibilitychange",markSeen);
+let sk="";function stat(){const s=$("#stat");let k=!S.live?"ended":!S.pOn?"offline":Date.now()<S.pTyp?"typing":"online";if(k===sk)return;sk=k;if(k==="typing")s.innerHTML='typing <span class="dots"><span></span><span></span><span></span></span>';else s.textContent={ended:"chat ended",offline:"offline",online:"online"}[k]}setInterval(stat,600);
+/* ---------- flow ---------- */
+const hasOk=()=>ls.get("ok",0);
+$("#agree").onclick=()=>{ls.set("ok",Date.now());start()};$("#start").onclick=()=>start();$("#again").onclick=()=>start();
+async function start(){await ready;if(!B)return;go("s-search");B.match(cid=>enter(cid),()=>{go("s-home");toast("You cannot use the chat right now")})}
+$("#cancel").onclick=()=>{B&&B.cancel();go("s-home")};
+function enter(cid){S.cid=cid;S.msgs.clear();S.pend.clear();S.mc.clear();S.hid=new Set(ls.get("hid_"+cid,[]));S.live=true;S.first=true;S.pSeen=0;S.mySeen=0;S.pTyp=0;S.pOn=true;sk="";clearReply();log.innerHTML="";
+ ta.disabled=false;ta.value="";ta.placeholder="Type a message";grow();updAct();panel(false);go("s-chat");grow();sys(LIVE?"You are connected. Say hi! 👋":"Demo mode: your partner is a bot. Say hi! 👋");
+ S.stop=B.watch(cid,{meta:m=>{if(m.status==="ended"&&S.live){ended(m.by!==S.uid)}},msg:onMsg,typing:()=>{S.pTyp=Date.now()+4000;stat()},
+  seen:t=>{const o=S.pSeen;S.pSeen=t;S.msgs.forEach(m=>{if(m.u===S.uid&&!m.p&&m.t>o&&m.t<=t)draw(m)})},
+  presence:on=>{S.pOn=on;clearTimeout(S.disc);if(!on)S.disc=setTimeout(()=>{if(S.live&&!S.pOn)B.leave("disconnect")},25000)}});
+ setTimeout(()=>{S.first=false},1000)}
+function ended(byOther){S.live=false;if(S.stop){S.stop();S.stop=null}stopRec(true);ta.disabled=true;ta.placeholder="Chat ended";if(byOther)sys("Your partner left the chat.");
+ const d=document.createElement("div");d.className="endbar";d.innerHTML='<button class="cta" id="eNext">Find next person</button><button class="cta alt" id="eHome">Home</button>';log.appendChild(d);scrollEnd();$("#eNext").onclick=start;$("#eHome").onclick=()=>go("s-home")}
+function leaveNow(){if(S.live){S.live=false;if(S.stop){S.stop();S.stop=null}B.leave("left")}stopRec(true);panel(false)}
+let pend=false;function ask(next){pend=next;$("#cT").textContent=next?"Skip this person?":"End this chat?";$("#cP").textContent=next?"You will meet someone new right away.":"The chat will close for both of you.";$("#cOk").textContent=next?"Yes, next":"Yes, end";openO("#ovC")}
+$("#nextB").onclick=()=>S.live?ask(true):start();$("#endB").onclick=()=>S.live?ask(false):go("s-after");
+$("#cOk").onclick=()=>{closeAll();leaveNow();pend?start():go("s-after")};$("#repB").onclick=()=>openO("#ovR");
+$$("[data-rep]").forEach(b=>b.onclick=async()=>{closeAll();const r=b.dataset.rep;try{await B.report(r)}catch(e){}leaveNow();start()});
+$("#help2").onclick=async()=>{try{const r=await B.report("help");$("#caseCode").textContent=r.code;go("s-help")}catch(e){toast("Could not open a case. Try again.")}};
+$("#hDone").onclick=()=>go("s-home");$("#good").onclick=$("#bad").onclick=e=>{$("#good").disabled=$("#bad").disabled=true;toast("Thanks for the feedback")};
+$("#codeGo").onclick=async()=>{const code=$("#codeIn").value.trim(),o=$("#codeOut");if(!LIVE){o.textContent="Demo mode: case codes work on the live site.";return}
+ try{const r=await fetch("/api/case?code="+encodeURIComponent(code)),d=await r.json();if(!r.ok){o.textContent="Case code not found.";return}
+  o.innerHTML="Status: <b>"+esc(d.status)+"</b>"+d.thread.map(m=>"<div>"+(m.from==="admin"?"Admin":"You")+": "+esc(m.text)+"</div>").join("")+'<input id="cm" placeholder="Write to admins" style="margin-top:8px"><button class="cta alt" style="width:auto;padding:6px 14px;font-size:14px" id="cs">Send</button>';
+  $("#cs").onclick=async()=>{const t=$("#cm").value.trim();if(!t)return;await fetch("/api/case-msg",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code,text:t})});$("#codeGo").click()}}catch(e){o.textContent="Network error."}};
+/* ---------- composer ---------- */
+function grow(){ta.style.height="auto";const h=Math.max(42,Math.min(ta.scrollHeight,120));ta.style.height=h+"px";ta.style.overflowY=ta.scrollHeight>120?"auto":"hidden"}
+function updAct(){const a=$("#act");const t=ta.value.trim();a.textContent=S.edit?"✓":t?"➤":"🎤";a.setAttribute("aria-label",t||S.edit?"Send":"Record voice note")}
+ta.addEventListener("input",()=>{grow();updAct();if(S.live&&ta.value&&Date.now()-(ta._t||0)>2500){ta._t=Date.now();B.typing()}});
+ta.addEventListener("focus",()=>{panel(false);setTimeout(()=>scrollEnd(1),250)});
+ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&ST.enter&&!e.isComposing){e.preventDefault();sendText()}if(e.key==="Escape"){clearReply();panel(false)}});
+function clearReply(){S.reply=null;if(S.edit){S.edit=null;ta.value="";grow()}$("#rpl").classList.remove("on");updAct()}
+$("#rpx").onclick=clearReply;
+function setReply(m){S.edit=null;S.reply=m;$("#rpt").textContent="↩ Replying to "+snip(m);$("#rpl").classList.add("on");ta.focus()}
+function setEdit(m){S.reply=null;S.edit=m;$("#rpt").textContent="✎ Editing message";$("#rpl").classList.add("on");ta.value=m.x;grow();updAct();ta.focus()}
+function sendText(){const t=ta.value.trim();if(!t||!S.live)return;if(S.edit){const id=S.edit.id;B.edit(id,t).catch(e=>toast(e.message));clearReply();return}ta.value="";grow();sendMsg({k:"text",x:t});updAct()}
+function sendMsg(o){if(!S.live)return;const c=rid(),tid="t"+c,r=S.reply,t={id:tid,u:S.uid,t:Date.now(),k:o.k,x:o.x,r:r&&r.id,c,p:1};S.pend.set(c,tid);S.msgs.set(tid,t);if(o.d)S.mc.set(tid,o.d);draw(t);scrollEnd(1);clearReply();
+ B.send({...o,c,reply:r&&r.id}).catch(e=>{S.pend.delete(c);S.msgs.delete(tid);const n=document.getElementById("m_"+tid);n&&n.remove();toast(e.message||"Message not sent")})}
+$("#act").onclick=()=>{if(S.edit||ta.value.trim())sendText();else mic()};
+/* ---------- emoji / GIF / stickers panel (animated bottom sheet) ---------- */
+const EMO="😀 😃 😄 😁 😆 😅 😂 🤣 🥲 😊 😇 🙂 🙃 😉 😌 😍 🥰 😘 😗 😙 😚 😋 😛 😝 😜 🤪 🤨 🧐 🤓 😎 🥸 🤩 🥳 😏 😒 😞 😔 😟 😕 🙁 ☹️ 😣 😖 😫 😩 🥺 😢 😭 😤 😠 😡 🤬 🤯 😳 🥵 🥶 😱 😨 😰 😥 😓 🤗 🤔 🫡 🤭 🫢 🤫 🫠 🤥 😶 😐 😑 😬 🙄 😯 😦 😧 😮 😲 🥱 😴 🤤 😪 😵 🤐 🥴 🤢 🤮 🤧 😷 🤒 🤕 🤑 🤠 😈 👿 👹 👺 🤡 💩 👻 💀 ☠️ 👽 👾 🤖 🎃 😺 😸 😹 😻 😼 😽 🙀 😿 😾 🙈 🙉 🙊 👋 🤚 🖐️ ✋ 🖖 👌 🤌 🤏 ✌️ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 🫶 👐 🤲 🤝 🙏 ✍️ 💅 🤳 💪 🦾 🦵 🦶 👂 👃 🧠 👀 👁️ 👅 👄 🫦 ❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❤️‍🔥 ❣️ 💕 💞 💓 💗 💖 💘 💝 💟 ☮️ ✝️ ☪️ 🕉️ ☯️ 🔥 ✨ 🌟 ⭐ 💫 💥 💢 💯 💦 💤 🎉 🎊 🎈 🎁 🏆 🥇 🥈 🥉 🏅 🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🐔 🐧 🐦 🐤 🦆 🦅 🦉 🦇 🐺 🐗 🐴 🦄 🐝 🐛 🦋 🐌 🐞 🐜 🐢 🐍 🦎 🐙 🦑 🦀 🐠 🐟 🐬 🐳 🦈 🐊 🐅 🐘 🦒 🐪 🐓 🕊️ 🐇 🐿️ 🌵 🌴 🌳 🌱 🌿 🍀 🍁 🌸 🌹 🌺 🌻 🌼 🌷 🍏 🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🫐 🍒 🍑 🥭 🍍 🥥 🥝 🍅 🥑 🍆 🥕 🌽 🌶️ 🥔 🍞 🧀 🥚 🍳 🥞 🥓 🍗 🍖 🌭 🍔 🍟 🍕 🌮 🌯 🥪 🍝 🍜 🍲 🍛 🍣 🍱 🥟 🍤 🍙 🍚 🍢 🍡 🍧 🍨 🍦 🥧 🧁 🍰 🎂 🍮 🍭 🍬 🍫 🍿 🍩 🍪 🥛 ☕ 🍵 🧃 🥤 🧋 🍺 🍻 🥂 🍷 🍹 ⚽ 🏀 🏈 ⚾ 🎾 🏐 🏉 🎱 🏓 🏸 🥊 🥋 🎯 ⛳ 🎣 🎮 🕹️ 🎲 ♟️ 🎨 🎬 🎤 🎧 🎸 🎹 🥁 🎻 📚 📖 📝 ✏️ 🎓 💼 💻 🖥️ ⌨️ 📱 ☎️ 📷 🎥 📺 🔋 💡 🔦 💰 💳 💎 ⏰ ⌛ 🔑 🔒 🔔 📌 📎 ✂️ 🧪 🔬 🩺 💊 🧴 🧸 🚗 🚕 🚌 🚎 🏍️ 🚲 🛵 🚂 ✈️ 🚀 🛸 ⛵ 🚢 🏠 🏫 🏥 🏦 🕌 🌍 🌙 ☀️ ⛅ ☁️ 🌧️ ⛈️ ⚡ ❄️ ☔ 🌈 🌊 ✅ ❌ ❓ ❗ ‼️ ⚠️ 🚫 💬 💭 🗯️ ➕ ➖ ✔️ ☑️ 🔴 🟠 🟡 🟢 🔵 🟣 ⚫ ⚪ 🇧🇩".split(" "),STK=["☕","📚","🦉","🍜","😴","🎓","🌧️","🔥","💀","🥳","🤝","😭","😂","🤣","😍","🥰","😘","😎","🤩","🥺","😡","🤬","😱","🤯","🙄","😏","🤔","🫡","🤗","😇","😈","👻","🤖","💩","🙈","👍","👎","👏","🙏","💪","✌️","🤞","🤟","🫶","❤️","💔","💯","✨","🎉","🎂","🍕","🍔","🍟","🍫","🍦","🍉","☕","🧋","⚽","🏏","🎮","🎧","🎤","📷","💻","📱","🚌","🏠","🌙","☀️","🌈","🐱","🐶","🐸","🦄","🐧","🐼","🌹","🍀","💸","🤑","🥵","🥶","😴","🤒","🤢","😬","👀","🧠","🔔","✅","❌","💬"];
+let tab="e";function grid(){const g=$("#grid");g.className="grid"+(tab==="s"?" st":"");g.innerHTML=(tab==="s"?STK:EMO).map(x=>'<button aria-label="'+x+'">'+x+"</button>").join("")}grid();
+function follow(ms){const w=atEnd(200),t=performance.now();(function f(){if(w)log.scrollTop=log.scrollHeight;if(performance.now()-t<ms)requestAnimationFrame(f)})()}
+function panel(open){const p=$("#pnl");if(p.classList.contains("open")===open)return;follow(360);p.classList.toggle("open",open);$("#emB").textContent=open?"⌨":"😊";$("#emB").setAttribute("aria-expanded",open);if(open)ta.blur()}
+$("#emB").onclick=()=>{const o=$("#pnl").classList.contains("open");panel(!o);if(o)ta.focus()};
+log.addEventListener("pointerdown",()=>panel(false));
+let sy=null;const hnd=$("#pnl");hnd.addEventListener("pointerdown",e=>{if(e.target.closest(".hnd,.tabs"))sy=e.clientY});hnd.addEventListener("pointermove",e=>{if(sy!==null&&e.clientY-sy>45){sy=null;panel(false)}});addEventListener("pointerup",()=>sy=null);
+$(".tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.k;$$(".tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));$("#gq").style.display=tab==="g"?"block":"none";tab==="g"?gifs():grid()};
+async function gifs(){const g=$("#grid");g.className="grid gif";g.textContent="Loading…";try{const d=await B.gif($("#gq").value.trim());
+ if(d.off){g.innerHTML='<p>GIF search is not set up yet. You can still send a GIF file with the 📷 button.</p>';return}
+ g.innerHTML=d.items.length?d.items.map(x=>'<button data-u="'+esc(x.u)+'" aria-label="GIF"><img src="'+esc(x.p)+'" alt="GIF" loading="lazy"></button>').join("")+'<div class="pw">Powered by GIPHY</div>':"<p>No GIFs found.</p>"}catch(e){g.innerHTML="<p>Could not load GIFs.</p>"}}
+let gt;$("#gq").oninput=()=>{clearTimeout(gt);gt=setTimeout(gifs,400)};
+$("#grid").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(tab==="g"){if(b.dataset.u){sendMsg({k:"gif",x:b.dataset.u});panel(false)}}else if(tab==="s"){sendMsg({k:"sticker",x:b.textContent});panel(false)}else{const p=ta.selectionStart??ta.value.length;ta.value=ta.value.slice(0,p)+b.textContent+ta.value.slice(p);ta.selectionStart=ta.selectionEnd=p+b.textContent.length;grow();updAct()}};
+/* ---------- photos ---------- */
+const rd=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});
+async function shrink(f){if(f.type==="image/gif"){if(f.size>650e3){toast("GIF is too big (650 KB max)");return null}return rd(f)}
+ const bm=await createImageBitmap(f),k=Math.min(1,1280/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);let q=.72,d=c.toDataURL("image/jpeg",q);while(d.length>8e5&&q>.3){q-=.1;d=c.toDataURL("image/jpeg",q)}return d}
+$("#imB").onclick=()=>$("#fl").click();$("#fl").onchange=async()=>{const f=$("#fl").files[0];$("#fl").value="";if(!f||!S.live)return;try{const d=await shrink(f);if(d)sendMsg({k:"image",d})}catch(e){toast("This photo could not be read")}};
+/* ---------- voice notes ---------- */
+let rec=null,chunks=[],rt,rs=0,cancelled=false;
+function stopRec(cancel){cancelled=cancel;if(rec&&rec.state!=="inactive")rec.stop()}
+$("#recX").onclick=()=>stopRec(true);
+async function mic(){if(rec){stopRec(false);return}if(!S.live)return;
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),mt=["audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus","audio/mp4"].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));
+  rec=new MediaRecorder(st,mt?{mimeType:mt,audioBitsPerSecond:32000}:{});chunks=[];cancelled=false;rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  rec.onstop=async()=>{st.getTracks().forEach(t=>t.stop());clearInterval(rt);$("#recbar").classList.remove("on");$("#box").style.display="";$("#act").classList.remove("rec");updAct();const b=new Blob(chunks,{type:rec.mimeType||"audio/webm"});rec=null;
+   if(!cancelled&&Date.now()-rs>700&&b.size>500){if(b.size>800e3)toast("Voice note is too long");else sendMsg({k:"voice",d:await rd(b)})}};
+  rec.start();rs=Date.now();$("#box").style.display="none";$("#recbar").classList.add("on");$("#act").classList.add("rec");$("#act").textContent="➤";$("#act").setAttribute("aria-label","Send voice note");
+  rt=setInterval(()=>{const n=(Date.now()-rs)/1e3|0;$("#rect").textContent=(n/60|0)+":"+String(n%60).padStart(2,"0");if(n>=180)stopRec(false)},300)}
+ catch(e){toast("Allow microphone access to send voice notes")}}
+/* ---------- message menu: long-press, right-click, ⋯ ---------- */
+const ctx=$("#ctx");let lp=null,lx=0,ly=0;
+function menu(id,x,y){const m=S.msgs.get(id);if(!m||m.p)return;const mine=m.u===S.uid;
+ let h='<div class="em">'+["👍","❤️","😂","😮","😢","🙏"].map(e=>'<button data-e="'+e+'" aria-label="React '+e+'">'+e+"</button>").join("")+"</div>";
+ if(!m.d){if(S.live)h+='<button class="it" data-a="reply">↩ Reply</button>';if(m.k==="text")h+='<button class="it" data-a="copy">⧉ Copy</button>';
+  if(mine&&m.k==="text"&&S.live&&Date.now()-m.t<9e5)h+='<button class="it" data-a="edit">✎ Edit</button>';if(mine&&S.live)h+='<button class="it d" data-a="unsend">🚫 Unsend for everyone</button>'}
+ h+='<button class="it d" data-a="del">🗑 Delete for me</button>';ctx.innerHTML=h;ctx.dataset.id=id;ctx.classList.add("on");const r=ctx.getBoundingClientRect();ctx.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+"px";ctx.style.top=Math.max(8,Math.min(y,innerHeight-r.height-8))+"px"}
+const closeMenu=()=>ctx.classList.remove("on");
+ctx.onclick=e=>{const id=ctx.dataset.id,m=S.msgs.get(id);if(!m)return closeMenu();const eb=e.target.closest("[data-e]"),ab=e.target.closest("[data-a]");closeMenu();
+ if(eb){if(!S.live)return;B.react(id,m.re&&m.re[S.uid]===eb.dataset.e?null:eb.dataset.e).catch(x=>toast(x.message));return}if(!ab)return;const a=ab.dataset.a;
+ if(a==="reply")setReply(m);else if(a==="edit")setEdit(m);else if(a==="copy")navigator.clipboard&&navigator.clipboard.writeText(m.x).then(()=>toast("Copied"));
+ else if(a==="unsend")B.unsend(id).catch(x=>toast(x.message));else if(a==="del"){S.hid.add(id);ls.set("hid_"+S.cid,[...S.hid]);const n=document.getElementById("m_"+id);n&&n.remove()}};
+document.addEventListener("pointerdown",e=>{if(!e.target.closest("#ctx"))closeMenu()});
+log.addEventListener("pointerdown",e=>{const r=e.target.closest(".row");if(!r||e.pointerType==="mouse")return;lx=e.clientX;ly=e.clientY;lp=setTimeout(()=>{if(navigator.vibrate)navigator.vibrate(12);menu(r.dataset.id,lx,ly)},420)});
+["pointerup","pointercancel","scroll"].forEach(t=>log.addEventListener(t,()=>clearTimeout(lp)));log.addEventListener("pointermove",e=>{if(Math.abs(e.clientX-lx)+Math.abs(e.clientY-ly)>10)clearTimeout(lp)});
+log.addEventListener("contextmenu",e=>{const r=e.target.closest(".row");if(r){e.preventDefault();menu(r.dataset.id,e.clientX,e.clientY)}});
+log.addEventListener("click",e=>{const mb=e.target.closest(".more");if(mb){const r=mb.getBoundingClientRect();menu(mb.parentNode.dataset.id,r.left,r.bottom);return}
+ const p=e.target.closest(".pic");if(!p)return;const row=p.closest(".row");if(p.classList.contains("bl")){p.classList.remove("bl");S.seenImg.add(row.dataset.id);return}if(p.src){$("#lb img").src=p.src;$("#lb").classList.add("on")}});
+$("#lb").onclick=()=>$("#lb").classList.remove("on");
+/* ---------- start ---------- */
+fit();go(hasOk()?"s-home":"s-terms");
+</script>
+</body>
+</html>
