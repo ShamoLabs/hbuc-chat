@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://hbuc-stranger-chat.onrender.com/sitemap.xml
